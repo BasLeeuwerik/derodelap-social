@@ -8,22 +8,33 @@ const PLATFORMS = {
   bluesky:   { label: "Bluesky", w: 1200, h: 675, limit: 300, utm: "bluesky" },
 };
 
+// Shop categories that say nothing about the product itself
+const META_CATEGORY = /^(nieuw in de winkel|overig|korting en gratis producten|custom|uncategori[sz]ed|geen categorie)$/i;
+
 const TEMPLATES = {
-  spotlight: { label: "Product in de spotlight", headline: (p) => p.name },
-  sale:      { label: "Aanbieding", headline: () => "SALE" },
-  nieuw:     { label: "Nieuw binnen", headline: () => "NIEUW" },
+  spotlight: { label: "Product in de spotlight", theme: "red", angle: -2.5,
+               sub: (p) => p.categories.find((c) => !META_CATEGORY.test(c)) || "Uit de winkel" },
+  sale:      { label: "Aanbieding", theme: "red", angle: 2.5, sub: () => "Aanbieding" },
+  nieuw:     { label: "Nieuw binnen", theme: "cream", angle: -2.5, sub: () => "Nieuw binnen" },
+  statement: { label: "Statement (zoals de homepage)", theme: "red", angle: 5, sub: () => "Nu op derodelap.nl" },
 };
+const CTA = "BESTEL NU OP DERODELAP.NL";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("canvas"), ctx = canvas.getContext("2d");
-let brand, products = [], logo, photo = null, uploaded = null;
+let brand, products = [], photo = null, uploaded = null, F = "", CAP = 0.73;
+const marks = {};
 
 const money = (p, v) => `${p.currency}${v.toFixed(2).replace(".", ",")}`;
 const current = () => products.find((p) => String(p.id) === $("product").value) || products[0];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const rad = (d) => (d * Math.PI) / 180;
 
 function loadImage(src) {
   return new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
 }
+
+// ---------- captions ----------
 
 function trackedUrl(p, platform) {
   if (!brand.utm) return p.url;
@@ -37,8 +48,8 @@ function trackedUrl(p, platform) {
 function buildCaption() {
   const p = current(), plat = $("platform").value, t = $("template").value;
   const price = p.onSale ? `Nu ${money(p, p.price)} (was ${money(p, p.regularPrice)})` : money(p, p.price);
-  const intro = { spotlight: `✨ ${p.name}`, sale: `🔥 Aanbieding: ${p.name}`, nieuw: `🆕 Nieuw binnen: ${p.name}` }[t];
-  const tags = [...brand.hashtags, ...p.categories.map((c) => "#" + c.toLowerCase().replace(/[^a-z0-9]/g, ""))].join(" ");
+  const intro = { spotlight: `✨ ${p.name}`, sale: `🔥 Aanbieding: ${p.name}`, nieuw: `🆕 Nieuw binnen: ${p.name}`, statement: `📢 ${p.name}` }[t];
+  const tags = [...brand.hashtags, ...p.categories.filter((c) => !META_CATEGORY.test(c)).map((c) => "#" + c.toLowerCase().replace(/[^a-z0-9]/g, ""))].join(" ");
   // Short platforms get a short caption
   const short = PLATFORMS[plat].limit <= 300;
   return [intro, short ? "" : p.shortDescription, price, trackedUrl(p, plat), tags].filter(Boolean).join("\n\n");
@@ -49,153 +60,428 @@ function updateCount() {
   $("count").innerHTML = `<span class="${n > lim ? "over" : ""}">${n} / ${lim} tekens</span>`;
 }
 
-function cover(img, x, y, w, h) {
-  const s = Math.max(w / img.width, h / img.height);
-  const sw = w / s, sh = h / s;
-  ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+// ---------- brand assets ----------
+
+function theme(name) {
+  const C = brand.colors;
+  return name === "cream"
+    ? { bg: C.cream, text: C.primary, tagBg: C.primary, tagText: C.cream, sticker: C.primary, stickerText: C.cream,
+        bar: C.primary, barText: C.cream, mark: C.primary, dots: "rgba(220,69,60,.13)", grain: 0.05 }
+    : { bg: C.primary, text: C.cream, tagBg: C.cream, tagText: C.primary, sticker: C.cream, stickerText: C.primary,
+        bar: C.cream, barText: C.primary, mark: C.cream, dots: "rgba(80,0,0,.14)", grain: 0.06 };
 }
 
-function wrap(text, maxW, size, maxLines = 3, font = '"Archivo Black"') {
-  ctx.font = `${size}px ${font}`;
-  const words = text.split(" "), lines = [];
-  let line = "";
-  for (const w of words) {
-    const test = line ? line + " " + w : w;
-    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+// Turn the square logo (DE / RODE / LAP) into a one-line wordmark, like the site header
+async function buildWordmark() {
+  const img = await loadImage("assets/logo-letters.svg");
+  const S = 12, src = document.createElement("canvas");
+  src.width = src.height = 100 * S;
+  src.getContext("2d").drawImage(img, 0, 0, 100 * S, 100 * S);
+  const rows = [[14.9, 15.05, 46.45], [14.9, 40.7, 84.85], [14.9, 66.4, 65.85]], RH = 18.55, GAP = 8;
+  const total = rows.reduce((s, r) => s + r[2] - r[0], 0) + GAP * (rows.length - 1);
+  const out = document.createElement("canvas");
+  out.width = Math.ceil(total * S); out.height = Math.ceil(RH * S);
+  const o = out.getContext("2d");
+  let x = 0;
+  for (const [x0, y0, x1] of rows) {
+    o.drawImage(src, x0 * S, y0 * S, (x1 - x0) * S, RH * S, x * S, 0, (x1 - x0) * S, RH * S);
+    x += x1 - x0 + GAP;
   }
-  lines.push(line);
-  if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] += "…"; }
+  marks.base = out;
+}
+
+function mark(color) {
+  if (!marks[color]) {
+    const c = document.createElement("canvas");
+    c.width = marks.base.width; c.height = marks.base.height;
+    const x = c.getContext("2d");
+    x.drawImage(marks.base, 0, 0);
+    x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+    marks[color] = c;
+  }
+  return marks[color];
+}
+
+// ---------- product photos ----------
+
+// Find the product inside the photo (ignoring a plain or gradient backdrop) so it can be framed tightly.
+const infoCache = new WeakMap();
+function analyze(img) {
+  if (infoCache.has(img)) return infoCache.get(img);
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+  const k = Math.min(1, 400 / Math.max(W, H)), sw = Math.max(2, Math.round(W * k)), sh = Math.max(2, Math.round(H * k));
+  const c = document.createElement("canvas"); c.width = sw; c.height = sh;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(img, 0, 0, sw, sh);
+  const d = x.getImageData(0, 0, sw, sh).data;
+  const px = (X, Y) => { const i = (Y * sw + X) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; };
+  const near = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 45;
+  const lerp = (a, b, t) => a.map((v, j) => v + (b[j] - v) * t);
+  const transparent = px(0, 0)[3] < 20;
+  const rows = new Array(sh).fill(0), cols = new Array(sw).fill(0);
+  for (let Y = 0; Y < sh; Y++) {
+    const a = px(0, Y), b = px(sw - 1, Y);
+    for (let X = 0; X < sw; X++) {
+      const p = px(X, Y);
+      if (p[3] <= 20) continue;
+      if (!transparent) {
+        const rowBg = lerp(a, b, X / (sw - 1)), colBg = lerp(px(X, 0), px(X, sh - 1), Y / (sh - 1));
+        const sat = Math.max(p[0], p[1], p[2]) - Math.min(p[0], p[1], p[2]);
+        if (sat < 25 && p[0] + p[1] + p[2] > rowBg[0] + rowBg[1] + rowBg[2]) continue; // lighter middle of a backdrop
+        if (near(p, rowBg) || near(p, colBg)) continue;
+      }
+      rows[Y]++; cols[X]++;
+    }
+  }
+  // Ignore rows/columns with only a few stray specks (dust, noise)
+  let t = -1, bt = -1, l = -1, r = -1;
+  rows.forEach((n, Y) => { if (n > sw * 0.03) { if (t < 0) t = Y; bt = Y; } });
+  cols.forEach((n, X) => { if (n > sh * 0.03) { if (l < 0) l = X; r = X; } });
+  const corners = [px(0, 0), px(sw - 1, 0), px(0, sh - 1), px(sw - 1, sh - 1)];
+  const avg = [0, 1, 2].map((j) => Math.round(corners.reduce((s, q) => s + q[j], 0) / 4));
+  const bg = transparent ? "#ffffff" : `rgb(${avg.join(",")})`;
+  let box = { x: 0, y: 0, w: W, h: H };
+  if (r >= 0) {
+    const bw = (r - l + 1) / k, bh = (bt - t + 1) / k;
+    if (bw < W * 0.92 || bh < H * 0.92) {
+      const m = Math.max(bw, bh) * 0.07;
+      const x0 = Math.max(0, l / k - m), y0 = Math.max(0, t / k - m);
+      const x1 = Math.min(W, (r + 1) / k + m), y1 = Math.min(H, (bt + 1) / k + m);
+      box = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    }
+  }
+  const info = { img, W, H, box, bg };
+  infoCache.set(img, info);
+  return info;
+}
+
+// Part of the photo to show in a frame with aspect ratio `ar`: the product plus real backdrop around it.
+function cropFor(info, ar, zoom, whole) {
+  let { x, y, w, h } = whole ? { x: 0, y: 0, w: info.W, h: info.H } : info.box;
+  if (w / h > ar) { const n = w / ar; y -= (n - h) / 2; h = n; } else { const n = h * ar; x -= (n - w) / 2; w = n; }
+  const cx = x + w / 2, cy = y + h / 2;
+  w /= zoom; h /= zoom; x = cx - w / 2; y = cy - h / 2;
+  if (w <= info.W) x = clamp(x, 0, info.W - w);
+  if (h <= info.H) y = clamp(y, 0, info.H - h);
+  return { x, y, w, h };
+}
+
+// drawImage with a source rectangle that may stick out of the photo (that part stays backdrop colour)
+function drawCropped(info, c, dx, dy, dw, dh) {
+  const sx = Math.max(0, c.x), sy = Math.max(0, c.y), ex = Math.min(info.W, c.x + c.w), ey = Math.min(info.H, c.y + c.h);
+  if (ex <= sx || ey <= sy) return;
+  const kx = dw / c.w, ky = dh / c.h;
+  ctx.drawImage(info.img, sx, sy, ex - sx, ey - sy, dx + (sx - c.x) * kx, dy + (sy - c.y) * ky, (ex - sx) * kx, (ey - sy) * ky);
+}
+
+// ---------- drawing helpers ----------
+
+function setFont(size, track = 0) { ctx.font = `${size}px ${F}`; ctx.letterSpacing = `${size * track}px`; }
+
+function wrapLines(text, maxW) {
+  const lines = [];
+  for (const para of text.split("|")) {
+    let line = "";
+    for (const word of para.trim().split(/\s+/).filter(Boolean)) {
+      const t = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(t).width > maxW) { lines.push(line); line = word; } else line = t;
+    }
+    if (line) lines.push(line);
+  }
   return lines;
 }
 
-// Cut away the plain background border around a product photo.
-const trimCache = new WeakMap();
-function trimmed(img) {
-  if (trimCache.has(img)) return trimCache.get(img);
-  const c = document.createElement("canvas"); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
-  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0);
-  const { data, width: W, height: H } = x.getImageData(0, 0, c.width, c.height);
-  const px = (i) => [data[i * 4], data[i * 4 + 1], data[i * 4 + 2], data[i * 4 + 3]];
-  const ref = px(0);
-  // Background may be a gradient: compare each pixel to the background at both ends of its row and column
-  const near = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 45;
-  const differs = (i) => {
-    const p = px(i); if (p[3] <= 20) return false;
-    const y = Math.floor(i / W), xx = i % W;
-    const a = px(y * W), b = px(y * W + W - 1), c2 = px(xx), d = px((H - 1) * W + xx);
-    const lerp = (u, v, t) => u.map((k, j) => k + (v[j] - k) * t);
-    const rowBg = lerp(a, b, xx / W), colBg = lerp(c2, d, y / H);
-    const sat = Math.max(p[0], p[1], p[2]) - Math.min(p[0], p[1], p[2]);
-    const brighter = p[0] + p[1] + p[2] > rowBg[0] + rowBg[1] + rowBg[2] && sat < 25; // light vignette, not product
-    return !brighter && !near(p, rowBg) && !near(p, colBg);
-  };
-  // Count product pixels per row/column; ignore rows/columns with only a few stray specks
-  const st = Math.max(1, Math.floor(Math.max(W, H) / 400));
-  const rows = new Array(H).fill(0), cols = new Array(W).fill(0);
-  for (let y = 0; y < H; y += st) for (let xx = 0; xx < W; xx += st) if (differs(y * W + xx)) { rows[y]++; cols[xx]++; }
-  const minR = (W / st) * 0.03, minC = (H / st) * 0.03;
-  let top = H, left = W, right = -1, bottom = -1;
-  rows.forEach((n, y) => { if (n > minR) { if (y < top) top = y; bottom = y; } });
-  cols.forEach((n, xx) => { if (n > minC) { if (xx < left) left = xx; right = xx; } });
-  let res;
-  if (right < 0) res = { canvas: c, w: W, h: H, bg: "#fff" };
-  else {
-    const m = Math.round(Math.max(W, H) * 0.02);
-    left = Math.max(0, left - m); top = Math.max(0, top - m); right = Math.min(W - 1, right + m); bottom = Math.min(H - 1, bottom + m);
-    const o = document.createElement("canvas"); o.width = right - left + 1; o.height = bottom - top + 1;
-    o.getContext("2d").drawImage(c, left, top, o.width, o.height, 0, 0, o.width, o.height);
-    res = { canvas: o, w: o.width, h: o.height, bg: ref[3] < 20 ? "#fff" : `rgb(${ref[0]},${ref[1]},${ref[2]})` };
+// Largest font size at which `text` fits in maxW × maxH on at most maxLines lines
+function fitText(text, maxW, maxH, maxSize, minSize, maxLines, leading = 1.2) {
+  let f;
+  for (let size = maxSize; ; size *= 0.97) {
+    if (size < minSize) size = minSize;
+    setFont(size);
+    const lines = wrapLines(text, maxW), cap = size * CAP, adv = cap * leading;
+    f = { size, lines, cap, adv, h: cap + (lines.length - 1) * adv };
+    if (lines.length <= maxLines && f.h <= maxH && lines.every((l) => ctx.measureText(l).width <= maxW)) return f;
+    if (size === minSize) break;
   }
-  trimCache.set(img, res); return res;
+  // Still too long at the smallest size: cut off with an ellipsis
+  const max = clamp(Math.floor((maxH - f.cap) / f.adv) + 1, 1, maxLines);
+  if (f.lines.length > max) {
+    f.lines = f.lines.slice(0, max);
+    let last = f.lines[max - 1];
+    while (last.length > 1 && ctx.measureText(`${last}…`).width > maxW) last = last.slice(0, -1);
+    f.lines[max - 1] = `${last.replace(/[\s,.;:–-]+$/, "")}…`;
+    f.h = f.cap + (max - 1) * f.adv;
+  }
+  return f;
 }
+
+function textItem(f, color) {
+  return { h: f.h, draw(x, y) {
+    setFont(f.size); ctx.fillStyle = color; ctx.textBaseline = "alphabetic";
+    f.lines.forEach((l, i) => ctx.fillText(l, x, y + f.cap + i * f.adv));
+  } };
+}
+
+function gapItem(h) { return { h, draw() {} }; }
+
+// Label in a block, like "ACTUELE PRODUCTEN" on the site
+function tagItem(text, size, maxW, bg, fg) {
+  let s = size;
+  const measure = () => { setFont(s, 0.03); return ctx.measureText(text).width + s * 0.9; };
+  while (measure() > maxW && s > size * 0.5) s *= 0.95;
+  const bw = measure(), cap = s * CAP, bh = cap + s * 0.7;
+  return { h: bh, w: bw, draw(x, y) {
+    ctx.fillStyle = bg; ctx.fillRect(x, y, bw, bh);
+    setFont(s, 0.03); ctx.fillStyle = fg; ctx.textBaseline = "alphabetic";
+    ctx.fillText(text, x + s * 0.45, y + s * 0.35 + cap);
+  } };
+}
+
+function priceItem(p, size, color) {
+  const now = money(p, p.price), was = p.onSale && p.regularPrice > p.price ? money(p, p.regularPrice) : null;
+  const cap = size * CAP, small = size * 0.55;
+  return { h: cap, draw(x, y) {
+    setFont(size); ctx.fillStyle = color; ctx.textBaseline = "alphabetic";
+    ctx.fillText(now, x, y + cap);
+    if (!was) return;
+    const wx = x + ctx.measureText(now).width + size * 0.3;
+    setFont(small); ctx.globalAlpha = 0.7;
+    ctx.fillText(was, wx, y + cap);
+    ctx.fillRect(wx - small * 0.05, y + cap - small * CAP * 0.55, ctx.measureText(was).width + small * 0.1, Math.max(2, small * 0.08));
+    ctx.globalAlpha = 1;
+  } };
+}
+
+function halftone(cx, cy, R, step, maxR, color) {
+  ctx.fillStyle = color;
+  for (let row = 0, y = cy - R; y <= cy + R; y += step, row++) {
+    for (let x = cx - R + (row % 2) * step / 2; x <= cx + R; x += step) {
+      const dot = maxR * (1 - Math.hypot(x - cx, y - cy) / R);
+      if (dot < maxR * 0.12) continue;
+      ctx.beginPath(); ctx.arc(x, y, dot, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+let grainPattern;
+function grain(alpha) {
+  if (!grainPattern) {
+    const g = document.createElement("canvas"); g.width = g.height = 256;
+    const gx = g.getContext("2d"), id = gx.createImageData(256, 256);
+    for (let i = 0; i < id.data.length; i += 4) {
+      const v = Math.random() < 0.5 ? 0 : 255;
+      id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = Math.random() * 255;
+    }
+    gx.putImageData(id, 0, 0);
+    grainPattern = ctx.createPattern(g, "repeat");
+  }
+  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = grainPattern; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore();
+}
+
+// White print with the product photo, slightly tilted; `stack` adds two prints behind it (like the homepage)
+function drawCard(cx, cy, cw, ch, border, angle, info, stack, opts) {
+  const shadow = (blur, off) => { ctx.shadowColor = "rgba(40,0,0,.32)"; ctx.shadowBlur = blur; ctx.shadowOffsetY = off; };
+  ctx.save(); ctx.translate(cx, cy);
+  if (stack) {
+    for (const [da, k] of [[9, 0.05], [4.5, 0.025]]) {
+      ctx.save(); ctx.translate(cw * k, -ch * k * 0.3); ctx.rotate(rad(angle + da));
+      shadow(border * 2, border * 0.6); ctx.fillStyle = "#fbf8f2"; ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+      ctx.restore();
+    }
+  }
+  ctx.rotate(rad(angle));
+  shadow(border * 3, border); ctx.fillStyle = "#fff"; ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+  ctx.shadowColor = "transparent";
+  const ix = -cw / 2 + border, iy = -ch / 2 + border, iw = cw - 2 * border, ih = ch - 2 * border;
+  if (info) {
+    ctx.fillStyle = info.bg; ctx.fillRect(ix, iy, iw, ih);
+    drawCropped(info, cropFor(info, iw / ih, opts.zoom, opts.whole), ix, iy, iw, ih);
+  } else {
+    ctx.fillStyle = brand.colors.primary; ctx.globalAlpha = 0.2; setFont(ih * 0.2);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("FOTO", 0, 0);
+    ctx.globalAlpha = 1; ctx.textAlign = "left";
+  }
+  ctx.restore();
+}
+
+// Round price sticker, or a starburst for discounts
+function drawSticker(cx, cy, r, angle, fill, color, lines, burst) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad(angle));
+  ctx.shadowColor = "rgba(40,0,0,.3)"; ctx.shadowBlur = r * 0.22; ctx.shadowOffsetY = r * 0.05;
+  ctx.fillStyle = fill; ctx.beginPath();
+  if (burst) {
+    const n = 22;
+    for (let i = 0; i < n * 2; i++) { const a = (i * Math.PI) / n, rr = i % 2 ? r * 0.86 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath();
+  } else ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill(); ctx.shadowColor = "transparent";
+  if (!burst) {
+    ctx.strokeStyle = color; ctx.globalAlpha = 0.35; ctx.lineWidth = r * 0.025;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.87, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  const maxW = r * (burst ? 1.3 : 1.42);
+  const fitted = lines.map((l) => {
+    let s = r * l.rel; setFont(s, l.track || 0);
+    while (ctx.measureText(l.text).width > maxW && s > 4) { s *= 0.95; setFont(s, l.track || 0); }
+    return { ...l, s, cap: s * CAP };
+  });
+  const gap = r * 0.13, total = fitted.reduce((a, l) => a + l.cap, 0) + gap * (fitted.length - 1);
+  let y = -total / 2;
+  ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  for (const l of fitted) {
+    setFont(l.s, l.track || 0); ctx.globalAlpha = l.dim ? 0.75 : 1;
+    ctx.fillText(l.text, 0, y + l.cap);
+    if (l.strike) { const tw = ctx.measureText(l.text).width; ctx.fillRect(-tw / 2 - l.s * 0.05, y + l.cap * 0.45, tw + l.s * 0.1, Math.max(2, l.s * 0.09)); }
+    ctx.globalAlpha = 1; y += l.cap + gap;
+  }
+  ctx.textAlign = "left"; ctx.restore();
+}
+
+function drawBar(b, text, bg, fg) {
+  ctx.fillStyle = bg; ctx.fillRect(b.x, b.y, b.w, b.h);
+  let s = b.h * 0.46; setFont(s, 0.04);
+  while (ctx.measureText(text).width > b.w * 0.9) { s *= 0.95; setFont(s, 0.04); }
+  ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(text, b.x + b.w / 2, b.y + (b.h + s * CAP) / 2);
+  ctx.textAlign = "left";
+}
+
+// ---------- the post ----------
 
 function draw() {
   const p = current(); if (!p) return;
-  const { w, h } = PLATFORMS[$("platform").value], t = $("template").value;
-  const C = brand.colors, u = Math.min(w, h) / 100, F = `"${brand.font}"`;
+  const key = $("template").value, T = TEMPLATES[key], th = theme(T.theme);
+  const { w, h } = PLATFORMS[$("platform").value];
   canvas.width = w; canvas.height = h;
   $("size").textContent = `${w} × ${h} px`;
-  const landscape = w > h, pad = 6 * u;
 
-  // Red page background, like the site
-  ctx.fillStyle = C.primary; ctx.fillRect(0, 0, w, h);
+  const u = Math.min(w, h) / 100, pad = 6 * u;
+  const kind = w / h > 1.25 ? "landscape" : h / w > 1.5 ? "story" : "portrait";
+  const land = kind === "landscape", story = kind === "story";
+  const statement = key === "statement", sale = key === "sale", showPrice = $("showPrice").checked;
+  const head = ($("headline").value.trim() || p.name).toUpperCase();
+  const sub = ($("subline").value.trim() || T.sub(p)).toUpperCase();
+  const img = uploaded || photo, info = img ? analyze(img) : null;
+  const opts = { zoom: Number($("zoom").value) / 100, whole: $("fit").checked };
 
-  // Text column and white product card
-  const card = landscape
-    ? { x: w - pad - (h - 2 * pad), y: pad, w: h - 2 * pad, h: h - 2 * pad }
-    : { x: pad, y: h * 0.36, w: w - 2 * pad, h: h * 0.64 - pad };
-  const col = landscape ? { x: pad, y: pad, w: card.x - 2 * pad } : { x: pad, y: pad, w: w - 3 * pad - 12 * u };
+  // Background with a halftone corner and a little print grain
+  ctx.fillStyle = th.bg; ctx.fillRect(0, 0, w, h);
+  halftone(w, 0, 62 * u, 2.4 * u, 1.05 * u, th.dots);
+  if (story) halftone(0, h, 70 * u, 2.4 * u, 1.05 * u, th.dots); // fills the area under the app's caption
+  grain(th.grain);
 
-  ctx.fillStyle = C.light; ctx.fillRect(card.x, card.y, card.w, card.h);
-  const img = uploaded || photo;
-  if (img) {
-    const t = trimmed(img);
-    const area = { x: card.x, y: card.y + 9.4 * u, w: card.w, h: card.h - 9.4 * u };
-    ctx.fillStyle = t.bg; ctx.fillRect(area.x, area.y, area.w, area.h);
-    ctx.save(); ctx.beginPath(); ctx.rect(area.x, area.y, area.w, area.h); ctx.clip();
-    // Fill the frame (crop) unless that would cut off more than ~25% of the product
-    const contain = Math.min(area.w / t.w, area.h / t.h), coverS = Math.max(area.w / t.w, area.h / t.h);
-    const base = $("fit").checked ? contain * 0.92 : (coverS / contain <= 1.35 ? coverS : contain * 0.96);
-    const s = base * (Number($("zoom").value) / 100);
-    const iw = t.w * s, ih = t.h * s;
-    ctx.drawImage(t.canvas, area.x + (area.w - iw) / 2, area.y + (area.h - ih) / 2, iw, ih);
-    ctx.restore();
+  // Stories/TikTok: keep text clear of the app's own buttons at the top and bottom
+  const top = story ? h * 0.1 : pad;
+  const colW = land ? w * (statement ? 0.5 : 0.45) - pad : w - 2 * pad;
+
+  // Wordmark, like the site header
+  const navH = (land ? 4.4 : 3.6) * u, mk = mark(th.mark), mkW = (navH * mk.width) / mk.height;
+  ctx.drawImage(mk, pad, top, mkW, navH);
+
+  // Call-to-action bar, like the cream bars on the site: in the text column (landscape)
+  // or as a full-width strip along the bottom (portrait, story)
+  let bar = null, bottom;
+  if (land) {
+    bottom = h - pad;
+    if (!statement) bar = { x: pad, y: bottom - 9 * u, w: colW, h: 9 * u };
   } else {
-    ctx.fillStyle = C.primary; ctx.globalAlpha = .2; ctx.font = `${14 * u}px ${F}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("FOTO", card.x + card.w / 2, card.y + card.h / 2); ctx.globalAlpha = 1; ctx.textAlign = "left";
+    const base = story ? h * 0.86 : h;
+    if (!statement) bar = { x: 0, y: base - 7.5 * u, w, h: 7.5 * u };
+    bottom = bar ? bar.y - 3 * u : story ? base : h - pad;
   }
 
-  // Cream label bar on the card (like "ACTUELE PRODUCTEN")
-  const label = ($("headline").value || TEMPLATES[t].headline(p)).toUpperCase();
-  const barLabel = t === "spotlight" ? "UIT DE WINKEL" : label;
-  ctx.font = `${5.5 * u}px ${F}`; ctx.textBaseline = "middle";
-  const bh = 9 * u;
-  ctx.fillStyle = C.cream; ctx.fillRect(card.x, card.y, card.w, bh);
-  ctx.fillStyle = C.primary; ctx.fillText(barLabel, card.x + 2.5 * u, card.y + bh / 2 + .3 * u);
-  ctx.fillRect(card.x, card.y + bh, card.w, .4 * u);
-
-  // Big title in cream condensed caps
-  const title = (t === "spotlight" ? label : p.name).toUpperCase();
-  ctx.textBaseline = "top"; ctx.fillStyle = C.cream;
-  const size = landscape ? 10 * u : 9 * u, maxLines = landscape ? 4 : 2;
-  let y = col.y;
-  for (const line of wrap(title, col.w, size, maxLines, F)) { ctx.fillText(line, col.x, y); y += size * 1.05; }
-  y += 2 * u;
-
-  // Price
-  ctx.font = `${7 * u}px ${F}`; ctx.fillStyle = C.light;
-  const priceTxt = money(p, p.price);
-  ctx.fillText(priceTxt, col.x, y);
-  if (p.onSale && p.regularPrice > p.price) {
-    const pw = ctx.measureText(priceTxt).width, old = money(p, p.regularPrice);
-    ctx.font = `${4.5 * u}px ${F}`; ctx.globalAlpha = .75;
-    const ox = col.x + pw + 3 * u, oy = y + 2.2 * u, ow = ctx.measureText(old).width;
-    ctx.fillText(old, ox, oy); ctx.fillRect(ox, oy + 2.4 * u, ow, .5 * u); ctx.globalAlpha = 1;
+  // Label: above the headline (landscape) or opposite the wordmark (portrait, story)
+  const before = [], after = [];
+  if (!statement) {
+    const tag = tagItem(sub, (land ? 4 : 3.4) * u, land ? colW : w - 2 * pad - mkW - 4 * u,
+      sale ? brand.colors.dark : th.tagBg, sale ? brand.colors.cream : th.tagText);
+    if (land) before.push(tag, gapItem(2.8 * u));
+    else tag.draw(w - pad - tag.w, top + (navH - tag.h) / 2);
   }
 
-  // Logo + url bottom-left (landscape) or top-right (portrait)
-  const ls = 12 * u;
-  if (landscape) {
-    ctx.fillStyle = C.cream; ctx.fillRect(col.x - u, h - pad - ls - u, ls + 2 * u, ls + 2 * u);
-    ctx.drawImage(logo, col.x, h - pad - ls, ls, ls);
-    ctx.font = `${4 * u}px ${F}`; ctx.fillStyle = C.cream; ctx.textBaseline = "middle";
-    ctx.fillText(brand.website.toUpperCase(), col.x + ls + 3 * u, h - pad - ls / 2);
+  // Text: headline, then subline (statement) or price (sale)
+  const textTop = top + navH + (land ? 6 : 4.5) * u;
+  const textBottom = (bar && land ? bar.y : bottom) - 5 * u;
+  if (statement) after.push(gapItem(3.2 * u), textItem(fitText(sub, colW, 13 * u, (land ? 7 : 6) * u, 3 * u, 2), th.text));
+  if (sale && showPrice) after.push(gapItem(3.2 * u), priceItem(p, (land ? 10 : 8) * u, th.text));
+  const fixedH = [...before, ...after].reduce((s, i) => s + i.h, 0);
+
+  // The sticker hangs off the print by `over`, so keep room for it next to the print
+  const r = (story ? 13 : land ? 12.5 : 11.5) * u * (statement ? 0.85 : 1);
+  const over = sale || showPrice ? r * 0.95 : 0;
+  const border = 1.7 * u, fill = statement ? 0.86 : 0.95, gapAbove = 4.5 * u, cardW = w - 2 * pad - over;
+  const ar = info ? clamp(opts.whole ? info.W / info.H : info.box.w / info.box.h, 0.75, 1.34) : 1;
+  // Biggest print in the product's own shape that fits in aw × ah
+  const printSize = (aw, ah) => {
+    let iw = aw * fill - 2 * border, ih = iw / ar;
+    if (ih + 2 * border > ah * fill) { ih = ah * fill - 2 * border; iw = ih * ar; }
+    return { cw: iw + 2 * border, ch: ih + 2 * border };
+  };
+
+  let headFit;
+  if (land) {
+    headFit = fitText(head, colW, textBottom - textTop - fixedH, (statement ? 15 : 13) * u, 4.5 * u, statement ? 5 : 4);
   } else {
-    ctx.fillStyle = C.cream; ctx.fillRect(w - pad - ls - u, pad - u, ls + 2 * u, ls + 2 * u);
-    ctx.drawImage(logo, w - pad - ls, pad, ls, ls);
-    ctx.font = `${3.6 * u}px ${F}`; ctx.fillStyle = C.cream; ctx.textBaseline = "bottom"; ctx.textAlign = "right";
-    ctx.fillText(brand.website.toUpperCase(), w - pad, card.y - 2 * u); ctx.textAlign = "left";
+    // The headline gets a fixed share so the product keeps most of the space...
+    const base = (statement ? (story ? 40 : 32) : (story ? 30 : 22)) * u;
+    const maxSize = (statement ? (story ? 14 : 13) : story ? 13 : 12) * u;
+    headFit = fitText(head, colW, base, maxSize, 4.5 * u, statement ? 5 : 4);
+    // ...but if the print can't use all the height (wide products), the headline grows into what's left
+    const areaH = (f) => bottom - (textTop + fixedH + f.h + gapAbove);
+    const ch0 = printSize(cardW, areaH(headFit)).ch;
+    const slack = areaH(headFit) * fill - ch0;
+    if (slack > 3 * u) {
+      const bigger = fitText(head, colW, Math.min(headFit.h + slack / fill, base * 1.8), maxSize * 1.25, 4.5 * u, statement ? 6 : 5);
+      if (printSize(cardW, areaH(bigger)).ch >= ch0 - u) headFit = bigger;
+    }
   }
+  const items = [...before, textItem(headFit, th.text), ...after];
+  const textH = items.reduce((s, i) => s + i.h, 0);
+  let y = land ? textTop + Math.max(0, (textBottom - textTop - textH) / 2) : textTop;
+  for (const it of items) { it.draw(pad, y); y += it.h; }
+
+  // Product print: framed to the product's own shape
+  const area = land
+    ? { x: pad + colW + 4 * u + over, y: top, w: w - pad - (pad + colW + 4 * u + over), h: bottom - top }
+    : { x: pad, y: y + gapAbove, w: cardW, h: bottom - (y + gapAbove) };
+  const { cw, ch } = printSize(area.w, area.h);
+  // Portrait: centre print + sticker together; landscape: centre the print in its column
+  const cx = land ? area.x + area.w / 2 : pad + (w - 2 * pad - cw - over) / 2 + cw / 2, cy = area.y + area.h / 2;
+  drawCard(cx, cy, cw, ch, border, T.angle, info, statement, opts);
+
+  // Sticker on the edge of the print
+  let sx = land ? cx - cw / 2 + r * 0.05 : cx + cw / 2 - r * 0.05;
+  const sy = clamp(cy - ch / 2 + r * 0.85, r + u, h - r - u);
+  sx = clamp(sx, r + 1.5 * u, w - r - 1.5 * u);
+  if (sale) {
+    const pct = p.onSale && p.regularPrice > p.price ? Math.round((1 - p.price / p.regularPrice) * 100) : 0;
+    const lines = pct > 0 ? [{ text: `-${pct}%`, rel: 0.62 }, { text: "KORTING", rel: 0.2, track: 0.08 }] : [{ text: "SALE", rel: 0.55 }];
+    drawSticker(sx, sy, r, 10, brand.colors.cream, brand.colors.primary, lines, true);
+  } else if (showPrice) {
+    const lines = p.onSale && p.regularPrice > p.price
+      ? [{ text: money(p, p.regularPrice), rel: 0.24, strike: true, dim: true }, { text: money(p, p.price), rel: 0.5 }]
+      : [{ text: money(p, p.price), rel: 0.52 }];
+    drawSticker(sx, sy, r, -8, th.sticker, th.stickerText, lines, false);
+  }
+
+  if (bar) drawBar(bar, CTA, th.bar, th.barText);
+  ctx.letterSpacing = "0px";
 }
+
+// ---------- UI ----------
 
 async function selectProduct() {
   const p = current(); uploaded = null; $("upload").value = ""; photo = null;
   if (p?.image) { try { photo = await loadImage(p.image); } catch {} }
-  $("headline").value = ""; $("zoom").value = 100;
+  $("headline").value = ""; $("subline").value = ""; $("zoom").value = 100;
   refresh();
 }
 
-function refresh() { $("caption").value = buildCaption(); updateCount(); draw(); }
+function refresh() {
+  const p = current(), t = TEMPLATES[$("template").value];
+  $("headline").placeholder = p.name.toUpperCase();
+  $("subline").placeholder = t.sub(p).toUpperCase();
+  $("caption").value = buildCaption(); updateCount(); draw();
+}
 
 function fillProducts() {
   const q = $("search").value.toLowerCase(), sel = $("product"), prev = sel.value;
@@ -207,9 +493,11 @@ function fillProducts() {
 async function init() {
   [brand, products] = await Promise.all(["data/brand.json", "data/products.json"].map((u) => fetch(u).then((r) => r.json())));
   const decode = (t) => { const e = document.createElement("textarea"); e.innerHTML = t; return e.value; };
-  for (const p of products) { p.name = decode(p.name); p.shortDescription = decode(p.shortDescription); p.categories = p.categories.map(decode); }
-  logo = await loadImage("assets/logo.svg");
-  await document.fonts.load('40px "Archivo Black"'); await document.fonts.load(`40px "${brand.font}"`); await document.fonts.load("600 20px Archivo");
+  for (const p of products) { p.name = decode(p.name).replace(/\s+/g, " ").trim(); p.shortDescription = decode(p.shortDescription); p.categories = p.categories.map(decode); }
+  F = `"${brand.font}"`;
+  await Promise.all([document.fonts.load(`40px ${F}`), document.fonts.load("600 20px Archivo"), buildWordmark()]);
+  ctx.font = `100px ${F}`;
+  CAP = ctx.measureText("H").actualBoundingBoxAscent / 100 || CAP;
   for (const [k, v] of Object.entries(PLATFORMS)) $("platform").add(new Option(`${v.label} (${v.w}×${v.h})`, k));
   for (const [k, v] of Object.entries(TEMPLATES)) $("template").add(new Option(v.label, k));
   fillProducts();
@@ -217,9 +505,9 @@ async function init() {
   $("search").oninput = () => { fillProducts(); selectProduct(); };
   $("product").onchange = selectProduct;
   $("platform").onchange = refresh;
-  $("template").onchange = () => { $("headline").value = ""; refresh(); };
-  $("headline").oninput = draw;
-  $("fit").onchange = draw; $("zoom").oninput = draw;
+  $("template").onchange = () => { $("headline").value = ""; $("subline").value = ""; refresh(); };
+  for (const id of ["headline", "subline", "zoom"]) $(id).oninput = draw;
+  for (const id of ["fit", "showPrice"]) $(id).onchange = draw;
   $("caption").oninput = updateCount;
   $("upload").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
@@ -227,7 +515,7 @@ async function init() {
   };
   $("download").onclick = () => {
     const a = document.createElement("a");
-    a.download = `derodelap-${current().id}-${$("platform").value}.png`;
+    a.download = `derodelap-${current().id}-${$("template").value}-${$("platform").value}.png`;
     a.href = canvas.toDataURL("image/png"); a.click();
   };
   $("copy").onclick = async () => { await navigator.clipboard.writeText($("caption").value); $("copy").textContent = "Gekopieerd!"; setTimeout(() => ($("copy").textContent = "Kopieer bijschrift"), 1500); };

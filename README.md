@@ -2,7 +2,10 @@
 
 A static web app for making social media images and captions from products at derodelap.nl.
 
-- Pick a product, platform (Instagram, X, TikTok, Threads, Mastodon, Bluesky) and template
+- Pick a product, platform (Instagram, X, TikTok, Threads, Mastodon, Bluesky) and template:
+  *Product in de spotlight*, *Aanbieding* (discount starburst), *Nieuw binnen* (cream version) and
+  *Statement* (big headline like the homepage; use `|` in the headline for a line break)
+- Product photos are framed automatically: the plain backdrop is cropped away and the print takes the product's shape
 - Download the PNG and copy the caption (with UTM links and a character counter per platform)
 
 ## Products

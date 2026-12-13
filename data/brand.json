@@ -2,10 +2,10 @@
   "name": "De Rode Lap",
   "website": "derodelap.nl",
   "colors": {
-    "primary": "#e0453b",
+    "primary": "#dc453c",
+    "cream": "#f4ede1",
     "dark": "#1d1d1b",
-    "light": "#ffffff",
-    "cream": "#f4ede2"
+    "light": "#ffffff"
   },
   "font": "Anton",
   "bodyFont": "Archivo",
