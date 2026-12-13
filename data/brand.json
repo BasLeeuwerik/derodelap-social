@@ -1,0 +1,16 @@
+{
+  "name": "De Rode Lap",
+  "website": "derodelap.nl",
+  "colors": {
+    "primary": "#e0453b",
+    "dark": "#1d1d1b",
+    "light": "#ffffff",
+    "cream": "#f4ede2"
+  },
+  "font": "Anton",
+  "bodyFont": "Archivo",
+  "hashtags": [
+    "#derodelap"
+  ],
+  "utm": true
+}

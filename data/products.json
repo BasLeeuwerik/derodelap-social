@@ -1,0 +1,4 @@
+[
+  {"id":1,"name":"Voorbeeldproduct Rood","url":"https://derodelap.nl/","price":19.95,"regularPrice":24.95,"onSale":true,"currency":"€","shortDescription":"Demo product: wordt vervangen door je echte producten.","categories":["Demo"],"image":null,"inStock":true},
+  {"id":2,"name":"Voorbeeldproduct Wit","url":"https://derodelap.nl/","price":12.5,"regularPrice":12.5,"onSale":false,"currency":"€","shortDescription":"Nog een demo product.","categories":["Demo"],"image":null,"inStock":true}
+]

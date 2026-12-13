@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Rode Lap – Social Post Maker</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&family=Archivo+Black&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><img src="assets/logo.svg" alt="" width="40" height="40"><h1>Social Post Maker</h1></header>
+<main>
+  <section class="controls">
+    <label>Product
+      <input id="search" type="search" placeholder="Zoek product…">
+      <select id="product" size="6"></select>
+    </label>
+    <label>Platform <select id="platform"></select></label>
+    <label>Template <select id="template"></select></label>
+    <label>Kop <input id="headline"></label>
+    <label>Eigen foto (optioneel) <input id="upload" type="file" accept="image/*"></label>
+    <label>Bijschrift <textarea id="caption" rows="8"></textarea></label>
+    <div class="count" id="count"></div>
+    <div class="buttons">
+      <button id="download">Download afbeelding</button>
+      <button id="copy" class="secondary">Kopieer bijschrift</button>
+    </div>
+  </section>
+  <section class="preview"><canvas id="canvas"></canvas><p id="size"></p></section>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>
