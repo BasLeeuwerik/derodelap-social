@@ -68,6 +68,47 @@ function wrap(text, maxW, size, maxLines = 3, font = '"Archivo Black"') {
   return lines;
 }
 
+// Cut away the plain background border around a product photo.
+const trimCache = new WeakMap();
+function trimmed(img) {
+  if (trimCache.has(img)) return trimCache.get(img);
+  const c = document.createElement("canvas"); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0);
+  const { data, width: W, height: H } = x.getImageData(0, 0, c.width, c.height);
+  const px = (i) => [data[i * 4], data[i * 4 + 1], data[i * 4 + 2], data[i * 4 + 3]];
+  const ref = px(0);
+  // Background may be a gradient: compare each pixel to the background at both ends of its row and column
+  const near = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 45;
+  const differs = (i) => {
+    const p = px(i); if (p[3] <= 20) return false;
+    const y = Math.floor(i / W), xx = i % W;
+    const a = px(y * W), b = px(y * W + W - 1), c2 = px(xx), d = px((H - 1) * W + xx);
+    const lerp = (u, v, t) => u.map((k, j) => k + (v[j] - k) * t);
+    const rowBg = lerp(a, b, xx / W), colBg = lerp(c2, d, y / H);
+    const sat = Math.max(p[0], p[1], p[2]) - Math.min(p[0], p[1], p[2]);
+    const brighter = p[0] + p[1] + p[2] > rowBg[0] + rowBg[1] + rowBg[2] && sat < 25; // light vignette, not product
+    return !brighter && !near(p, rowBg) && !near(p, colBg);
+  };
+  // Count product pixels per row/column; ignore rows/columns with only a few stray specks
+  const st = Math.max(1, Math.floor(Math.max(W, H) / 400));
+  const rows = new Array(H).fill(0), cols = new Array(W).fill(0);
+  for (let y = 0; y < H; y += st) for (let xx = 0; xx < W; xx += st) if (differs(y * W + xx)) { rows[y]++; cols[xx]++; }
+  const minR = (W / st) * 0.03, minC = (H / st) * 0.03;
+  let top = H, left = W, right = -1, bottom = -1;
+  rows.forEach((n, y) => { if (n > minR) { if (y < top) top = y; bottom = y; } });
+  cols.forEach((n, xx) => { if (n > minC) { if (xx < left) left = xx; right = xx; } });
+  let res;
+  if (right < 0) res = { canvas: c, w: W, h: H, bg: "#fff" };
+  else {
+    const m = Math.round(Math.max(W, H) * 0.02);
+    left = Math.max(0, left - m); top = Math.max(0, top - m); right = Math.min(W - 1, right + m); bottom = Math.min(H - 1, bottom + m);
+    const o = document.createElement("canvas"); o.width = right - left + 1; o.height = bottom - top + 1;
+    o.getContext("2d").drawImage(c, left, top, o.width, o.height, 0, 0, o.width, o.height);
+    res = { canvas: o, w: o.width, h: o.height, bg: ref[3] < 20 ? "#fff" : `rgb(${ref[0]},${ref[1]},${ref[2]})` };
+  }
+  trimCache.set(img, res); return res;
+}
+
 function draw() {
   const p = current(); if (!p) return;
   const { w, h } = PLATFORMS[$("platform").value], t = $("template").value;
@@ -88,9 +129,17 @@ function draw() {
   ctx.fillStyle = C.light; ctx.fillRect(card.x, card.y, card.w, card.h);
   const img = uploaded || photo;
   if (img) {
-    const s = Math.min(card.w / img.width, card.h / img.height) * 0.92; // contain, like the shop grid
-    const iw = img.width * s, ih = img.height * s;
-    ctx.drawImage(img, card.x + (card.w - iw) / 2, card.y + (card.h - ih) / 2, iw, ih);
+    const t = trimmed(img);
+    const area = { x: card.x, y: card.y + 9.4 * u, w: card.w, h: card.h - 9.4 * u };
+    ctx.fillStyle = t.bg; ctx.fillRect(area.x, area.y, area.w, area.h);
+    ctx.save(); ctx.beginPath(); ctx.rect(area.x, area.y, area.w, area.h); ctx.clip();
+    // Fill the frame (crop) unless that would cut off more than ~25% of the product
+    const contain = Math.min(area.w / t.w, area.h / t.h), coverS = Math.max(area.w / t.w, area.h / t.h);
+    const base = $("fit").checked ? contain * 0.92 : (coverS / contain <= 1.35 ? coverS : contain * 0.96);
+    const s = base * (Number($("zoom").value) / 100);
+    const iw = t.w * s, ih = t.h * s;
+    ctx.drawImage(t.canvas, area.x + (area.w - iw) / 2, area.y + (area.h - ih) / 2, iw, ih);
+    ctx.restore();
   } else {
     ctx.fillStyle = C.primary; ctx.globalAlpha = .2; ctx.font = `${14 * u}px ${F}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText("FOTO", card.x + card.w / 2, card.y + card.h / 2); ctx.globalAlpha = 1; ctx.textAlign = "left";
@@ -142,7 +191,7 @@ function draw() {
 async function selectProduct() {
   const p = current(); uploaded = null; $("upload").value = ""; photo = null;
   if (p?.image) { try { photo = await loadImage(p.image); } catch {} }
-  $("headline").value = "";
+  $("headline").value = ""; $("zoom").value = 100;
   refresh();
 }
 
@@ -170,6 +219,7 @@ async function init() {
   $("platform").onchange = refresh;
   $("template").onchange = () => { $("headline").value = ""; refresh(); };
   $("headline").oninput = draw;
+  $("fit").onchange = draw; $("zoom").oninput = draw;
   $("caption").oninput = updateCount;
   $("upload").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
