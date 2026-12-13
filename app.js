@@ -157,6 +157,8 @@ function fillProducts() {
 
 async function init() {
   [brand, products] = await Promise.all(["data/brand.json", "data/products.json"].map((u) => fetch(u).then((r) => r.json())));
+  const decode = (t) => { const e = document.createElement("textarea"); e.innerHTML = t; return e.value; };
+  for (const p of products) { p.name = decode(p.name); p.shortDescription = decode(p.shortDescription); p.categories = p.categories.map(decode); }
   logo = await loadImage("assets/logo.svg");
   await document.fonts.load('40px "Archivo Black"'); await document.fonts.load(`40px "${brand.font}"`); await document.fonts.load("600 20px Archivo");
   for (const [k, v] of Object.entries(PLATFORMS)) $("platform").add(new Option(`${v.label} (${v.w}×${v.h})`, k));
