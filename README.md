@@ -16,4 +16,6 @@ It fetches products from the WooCommerce Store API and saves `data/products.json
 Settings → Pages → Deploy from branch `main`, folder `/`.
 
 ## Customize
-Colors, font and hashtags: `data/brand.json`. Platforms and templates: top of `app.js`.
+Colors, font and hashtags: `data/brand.json`.
+The heading font (BN Dopeneck, the font of derodelap.nl) is loaded from the shop's own website when the tool opens;
+it is not stored in this repo. If it can't be loaded, Anton is used instead. Platforms and templates: top of `app.js`.

@@ -7,8 +7,10 @@
     "dark": "#1d1d1b",
     "light": "#ffffff"
   },
-  "font": "Anton",
-  "bodyFont": "Archivo",
+  "font": "BN Dopeneck",
+  "fontUrl": "https://derodelap.nl/wp-content/themes/drl/assets/fonts/BNDopeneck.woff2",
+  "fallbackFont": "Anton",
+  "bodyFont": "Rubik",
   "hashtags": [
     "#derodelap"
   ],

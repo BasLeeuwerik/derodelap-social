@@ -207,8 +207,8 @@ function fitText(text, maxW, maxH, maxSize, minSize, maxLines, leading = 1.2) {
   if (f.lines.length > max) {
     f.lines = f.lines.slice(0, max);
     let last = f.lines[max - 1];
-    while (last.length > 1 && ctx.measureText(`${last}…`).width > maxW) last = last.slice(0, -1);
-    f.lines[max - 1] = `${last.replace(/[\s,.;:–-]+$/, "")}…`;
+    while (last.length > 1 && ctx.measureText(`${last}...`).width > maxW) last = last.slice(0, -1);
+    f.lines[max - 1] = `${last.replace(/[\s,.;:–-]+$/, "")}...`;
     f.h = f.cap + (max - 1) * f.adv;
   }
   return f;
@@ -494,8 +494,16 @@ async function init() {
   [brand, products] = await Promise.all(["data/brand.json", "data/products.json"].map((u) => fetch(u).then((r) => r.json())));
   const decode = (t) => { const e = document.createElement("textarea"); e.innerHTML = t; return e.value; };
   for (const p of products) { p.name = decode(p.name).replace(/\s+/g, " ").trim(); p.shortDescription = decode(p.shortDescription); p.categories = p.categories.map(decode); }
-  F = `"${brand.font}"`;
-  await Promise.all([document.fonts.load(`40px ${F}`), document.fonts.load("600 20px Archivo"), buildWordmark()]);
+  // The shop's own heading font is loaded straight from derodelap.nl (not copied into this repo)
+  const fallback = brand.fallbackFont || "Anton";
+  if (brand.fontUrl) {
+    try {
+      const face = new FontFace(brand.font, `url(${brand.fontUrl})`, { weight: "100 900", display: "block" });
+      document.fonts.add(await face.load());
+    } catch { console.warn(`${brand.font} kon niet geladen worden; ${fallback} wordt gebruikt`); }
+  }
+  F = `"${brand.font}", "${fallback}"`;
+  await Promise.all([document.fonts.load(`40px "${fallback}"`), buildWordmark()]);
   ctx.font = `100px ${F}`;
   CAP = ctx.measureText("H").actualBoundingBoxAscent / 100 || CAP;
   for (const [k, v] of Object.entries(PLATFORMS)) $("platform").add(new Option(`${v.label} (${v.w}×${v.h})`, k));
