@@ -6,6 +6,10 @@ import { existsSync } from "node:fs";
 
 const SHOP = process.env.SHOP_URL || "https://derodelap.nl";
 const out = [];
+
+// Custom orders for individual customers are not shop products: never save them
+const isCustomOrder = (p) =>
+  (p.categories || []).some((c) => /^custom$/i.test(c.name) || c.slug === "custom") || /custom\s+bestelling/i.test(p.name);
 await mkdir("data/images", { recursive: true });
 
 for (let page = 1; ; page++) {
@@ -14,6 +18,7 @@ for (let page = 1; ; page++) {
   const items = await res.json();
   if (!items.length) break;
   for (const p of items) {
+    if (isCustomOrder(p)) continue;
     const div = 10 ** (p.prices?.currency_minor_unit ?? 2);
     const img = p.images?.[0];
     let local = null;
