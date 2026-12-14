@@ -1,32 +1,33 @@
 const PLATFORMS = {
-  instagram: { label: "Instagram feed", w: 1080, h: 1350, limit: 2200, utm: "instagram" },
-  igstory:   { label: "Instagram story", w: 1080, h: 1920, limit: 2200, utm: "instagram" },
-  x:         { label: "X", w: 1600, h: 900, limit: 280, utm: "x" },
-  tiktok:    { label: "TikTok", w: 1080, h: 1920, limit: 2200, utm: "tiktok" },
-  threads:   { label: "Threads", w: 1080, h: 1350, limit: 500, utm: "threads" },
-  mastodon:  { label: "Mastodon", w: 1200, h: 675, limit: 500, utm: "mastodon" },
-  bluesky:   { label: "Bluesky", w: 1200, h: 675, limit: 300, utm: "bluesky" },
+  instagram: { label: "Instagram feed", short: "IG feed", w: 1080, h: 1350, limit: 2200, utm: "instagram" },
+  igstory:   { label: "Instagram story", short: "IG story", w: 1080, h: 1920, limit: 2200, utm: "instagram" },
+  x:         { label: "X", short: "X", w: 1600, h: 900, limit: 280, utm: "x" },
+  tiktok:    { label: "TikTok", short: "TikTok", w: 1080, h: 1920, limit: 2200, utm: "tiktok" },
+  threads:   { label: "Threads", short: "Threads", w: 1080, h: 1350, limit: 500, utm: "threads" },
+  mastodon:  { label: "Mastodon", short: "Mastodon", w: 1200, h: 675, limit: 500, utm: "mastodon" },
+  bluesky:   { label: "Bluesky", short: "Bluesky", w: 1200, h: 675, limit: 300, utm: "bluesky" },
 };
 
 // Shop categories that say nothing about the product itself
 const META_CATEGORY = /^(nieuw in de winkel|overig|korting en gratis producten|custom|uncategori[sz]ed|geen categorie)$/i;
 
 const TEMPLATES = {
-  spotlight: { label: "Product in de spotlight", theme: "red", angle: -2.5,
+  spotlight: { label: "Product in de spotlight", short: "Spotlight", theme: "red", angle: -2.5,
                sub: (p) => p.categories.find((c) => !META_CATEGORY.test(c)) || "Uit de winkel" },
-  sale:      { label: "Aanbieding", theme: "red", angle: 2.5, sub: () => "Aanbieding" },
-  nieuw:     { label: "Nieuw binnen", theme: "cream", angle: -2.5, sub: () => "Nieuw binnen" },
-  statement: { label: "Statement (zoals de homepage)", theme: "red", angle: 5, sub: () => "Nu op derodelap.nl" },
+  sale:      { label: "Aanbieding", short: "Aanbieding", theme: "red", angle: 2.5, sub: () => "Aanbieding" },
+  nieuw:     { label: "Nieuw binnen", short: "Nieuw binnen", theme: "cream", angle: -2.5, sub: () => "Nieuw binnen" },
+  statement: { label: "Statement (zoals de homepage)", short: "Statement", theme: "red", angle: 5, sub: () => "Nu op derodelap.nl" },
 };
 const CTA = "BESTEL NU OP DERODELAP.NL";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("canvas"), ctx = canvas.getContext("2d");
-let brand, products = [], photo = null, uploaded = null, F = "", CAP = 0.73;
+let brand, products = [], photo = null, uploaded = null, F = "", CAP = 0.73, selectedId = null;
 const marks = {};
 
 const money = (p, v) => `${p.currency}${v.toFixed(2).replace(".", ",")}`;
-const current = () => products.find((p) => String(p.id) === $("product").value) || products[0];
+const current = () => products.find((p) => p.id === selectedId) || products[0];
+const val = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const rad = (d) => (d * Math.PI) / 180;
 
@@ -41,12 +42,12 @@ function trackedUrl(p, platform) {
   const u = new URL(p.url);
   u.searchParams.set("utm_source", PLATFORMS[platform].utm);
   u.searchParams.set("utm_medium", "social");
-  u.searchParams.set("utm_campaign", $("template").value);
+  u.searchParams.set("utm_campaign", val("template"));
   return u.toString();
 }
 
 function buildCaption() {
-  const p = current(), plat = $("platform").value, t = $("template").value;
+  const p = current(), plat = val("platform"), t = val("template");
   const price = p.onSale ? `Nu ${money(p, p.price)} (was ${money(p, p.regularPrice)})` : money(p, p.price);
   const intro = { spotlight: `✨ ${p.name}`, sale: `🔥 Aanbieding: ${p.name}`, nieuw: `🆕 Nieuw binnen: ${p.name}`, statement: `📢 ${p.name}` }[t];
   const tags = [...brand.hashtags, ...p.categories.filter((c) => !META_CATEGORY.test(c)).map((c) => "#" + c.toLowerCase().replace(/[^a-z0-9]/g, ""))].join(" ");
@@ -56,7 +57,7 @@ function buildCaption() {
 }
 
 function updateCount() {
-  const lim = PLATFORMS[$("platform").value].limit, n = [...$("caption").value].length;
+  const lim = PLATFORMS[val("platform")].limit, n = [...$("caption").value].length;
   $("count").innerHTML = `<span class="${n > lim ? "over" : ""}">${n} / ${lim} tekens</span>`;
 }
 
@@ -251,30 +252,47 @@ function priceItem(p, size, color) {
   } };
 }
 
-function halftone(cx, cy, R, step, maxR, color) {
-  ctx.fillStyle = color;
+function halftone(c, cx, cy, R, step, maxR, color) {
+  c.fillStyle = color;
   for (let row = 0, y = cy - R; y <= cy + R; y += step, row++) {
     for (let x = cx - R + (row % 2) * step / 2; x <= cx + R; x += step) {
       const dot = maxR * (1 - Math.hypot(x - cx, y - cy) / R);
       if (dot < maxR * 0.12) continue;
-      ctx.beginPath(); ctx.arc(x, y, dot, 0, Math.PI * 2); ctx.fill();
+      c.beginPath(); c.arc(x, y, dot, 0, Math.PI * 2); c.fill();
     }
   }
 }
 
-let grainPattern;
-function grain(alpha) {
-  if (!grainPattern) {
-    const g = document.createElement("canvas"); g.width = g.height = 256;
-    const gx = g.getContext("2d"), id = gx.createImageData(256, 256);
+let grainTile;
+function grain(c, alpha) {
+  if (!grainTile) {
+    grainTile = document.createElement("canvas"); grainTile.width = grainTile.height = 256;
+    const gx = grainTile.getContext("2d"), id = gx.createImageData(256, 256);
     for (let i = 0; i < id.data.length; i += 4) {
       const v = Math.random() < 0.5 ? 0 : 255;
       id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = Math.random() * 255;
     }
     gx.putImageData(id, 0, 0);
-    grainPattern = ctx.createPattern(g, "repeat");
   }
-  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = grainPattern; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore();
+  c.save(); c.globalAlpha = alpha; c.fillStyle = c.createPattern(grainTile, "repeat"); c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore();
+}
+
+// The background (colour, halftone dots, grain) only depends on size and theme: draw it once and
+// reuse it, so typing doesn't redraw thousands of dots. Keeps the last two (phones have little memory).
+const backgrounds = new Map();
+function background(w, h, u, th, story) {
+  const key = `${w}x${h} ${th.bg} ${story}`;
+  let bg = backgrounds.get(key);
+  if (bg) { backgrounds.delete(key); backgrounds.set(key, bg); return bg; }
+  bg = document.createElement("canvas"); bg.width = w; bg.height = h;
+  const c = bg.getContext("2d");
+  c.fillStyle = th.bg; c.fillRect(0, 0, w, h);
+  halftone(c, w, 0, 62 * u, 2.4 * u, 1.05 * u, th.dots);
+  if (story) halftone(c, 0, h, 70 * u, 2.4 * u, 1.05 * u, th.dots); // fills the area under the app's caption
+  grain(c, th.grain);
+  if (backgrounds.size >= 2) { const [k, old] = backgrounds.entries().next().value; old.width = old.height = 0; backgrounds.delete(k); }
+  backgrounds.set(key, bg);
+  return bg;
 }
 
 // White print with the product photo, slightly tilted; `stack` adds two prints behind it (like the homepage)
@@ -349,25 +367,22 @@ function drawBar(b, text, bg, fg) {
 
 function draw() {
   const p = current(); if (!p) return;
-  const key = $("template").value, T = TEMPLATES[key], th = theme(T.theme);
-  const { w, h } = PLATFORMS[$("platform").value];
+  const key = val("template"), T = TEMPLATES[key], th = theme(T.theme);
+  const { w, h } = PLATFORMS[val("platform")];
   canvas.width = w; canvas.height = h;
-  $("size").textContent = `${w} × ${h} px`;
+  $("size").textContent = `${PLATFORMS[val("platform")].label} · ${w} × ${h} px`;
 
   const u = Math.min(w, h) / 100, pad = 6 * u;
   const kind = w / h > 1.25 ? "landscape" : h / w > 1.5 ? "story" : "portrait";
   const land = kind === "landscape", story = kind === "story";
   const statement = key === "statement", sale = key === "sale", showPrice = $("showPrice").checked;
-  const head = ($("headline").value.trim() || p.name).toUpperCase();
+  const head = ($("headline").value.trim() || p.name).replace(/\s*\n\s*/g, "|").toUpperCase();
   const sub = ($("subline").value.trim() || T.sub(p)).toUpperCase();
   const img = uploaded || photo, info = img ? analyze(img) : null;
   const opts = { zoom: Number($("zoom").value) / 100, whole: $("fit").checked };
 
   // Background with a halftone corner and a little print grain
-  ctx.fillStyle = th.bg; ctx.fillRect(0, 0, w, h);
-  halftone(w, 0, 62 * u, 2.4 * u, 1.05 * u, th.dots);
-  if (story) halftone(0, h, 70 * u, 2.4 * u, 1.05 * u, th.dots); // fills the area under the app's caption
-  grain(th.grain);
+  ctx.drawImage(background(w, h, u, th, story), 0, 0);
 
   // Stories/TikTok: keep text clear of the app's own buttons at the top and bottom
   const top = story ? h * 0.1 : pad;
@@ -469,25 +484,156 @@ function draw() {
 
 // ---------- UI ----------
 
-async function selectProduct() {
-  const p = current(); uploaded = null; $("upload").value = ""; photo = null;
-  if (p?.image) { try { photo = await loadImage(p.image); } catch {} }
-  $("headline").value = ""; $("subline").value = ""; $("zoom").value = 100;
-  refresh();
+const norm = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+let rows = [], loadSeq = 0, autoPick, toastTimer;
+
+// Redraw at most once per frame: typing and the zoom slider fire many events
+let queued = false;
+function redraw() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; draw(); prepareExport(); });
 }
 
 function refresh() {
-  const p = current(), t = TEMPLATES[$("template").value];
+  const p = current(), t = TEMPLATES[val("template")];
   $("headline").placeholder = p.name.toUpperCase();
   $("subline").placeholder = t.sub(p).toUpperCase();
-  $("caption").value = buildCaption(); updateCount(); draw();
+  $("caption").value = buildCaption(); updateCount(); redraw();
 }
 
-function fillProducts() {
-  const q = $("search").value.toLowerCase(), sel = $("product"), prev = sel.value;
-  sel.innerHTML = "";
-  for (const p of products.filter((p) => p.name.toLowerCase().includes(q))) sel.add(new Option(`${p.name} — ${money(p, p.price)}`, p.id));
-  if ([...sel.options].some((o) => o.value === prev)) sel.value = prev; else if (sel.options.length) sel.selectedIndex = 0;
+function setZoom(v) { $("zoom").value = v; $("zoomOut").value = `${v}%`; }
+
+async function selectProduct(id) {
+  selectedId = id;
+  const p = current(), seq = ++loadSeq;
+  uploaded = null; photo = null; $("upload").value = "";
+  $("headline").value = ""; $("subline").value = ""; setZoom(100);
+  $("stage").classList.toggle("busy", !!p?.image);
+  let img = null;
+  if (p?.image) { try { img = await loadImage(p.image); } catch {} }
+  if (seq !== loadSeq) return; // another product was picked in the meantime
+  photo = img;
+  $("stage").classList.remove("busy");
+  refresh();
+}
+
+// Product list: one radio button per product, with thumbnail, name and price
+function buildProductList() {
+  const list = $("productList");
+  const lazy = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.src = e.target.dataset.src; lazy.unobserve(e.target); }
+  }, { root: list, rootMargin: "400px 0px" });
+  rows = products.map((p) => {
+    const radio = el("input", { type: "radio", name: "product", value: p.id });
+    const src = p.thumb || p.image, thumb = el(src ? "img" : "span", { className: "thumb" });
+    if (src) { thumb.alt = ""; thumb.dataset.src = src; lazy.observe(thumb); }
+    const meta = el("span", { className: "pmeta", textContent: money(p, p.price) });
+    if (p.onSale && p.regularPrice > p.price) meta.classList.add("sale");
+    if (!p.inStock) meta.append(el("small", { textContent: "uitverkocht" }));
+    const row = el("label", { className: "prow" });
+    row.append(radio, thumb, el("span", { className: "pname", textContent: p.name }), meta);
+    return Object.assign(row, { pid: p.id, radio, text: norm(`${p.name} ${p.categories.join(" ")}`) });
+  });
+  list.replaceChildren(...rows, el("p", { className: "empty", textContent: "Geen producten gevonden", hidden: true }));
+  list.onchange = (e) => selectProduct(Number(e.target.value));
+}
+
+function choose(id) {
+  const row = rows.find((r) => r.pid === id);
+  if (row) row.radio.checked = true;
+  selectProduct(id);
+}
+
+function filterProducts() {
+  const words = norm($("search").value).split(/\s+/).filter(Boolean);
+  let n = 0;
+  for (const row of rows) { row.hidden = !words.every((w) => row.text.includes(w)); if (!row.hidden) n++; }
+  $("productList").querySelector(".empty").hidden = n > 0;
+  $("productList").scrollTop = 0;
+  $("pcount").textContent = words.length ? `${n} van ${products.length} producten` : `${products.length} producten`;
+  // The chosen product was filtered out: show the first match once typing pauses
+  clearTimeout(autoPick);
+  const chosen = rows.find((r) => r.radio.checked);
+  if (n && (!chosen || chosen.hidden)) autoPick = setTimeout(() => choose(rows.find((r) => !r.hidden).pid), 350);
+}
+
+// Tap buttons for platform and template
+function chips(box, name, items, checked) {
+  for (const [key, item] of Object.entries(items)) {
+    const chip = el("label", { className: "chip", title: item.w ? `${item.label} · ${item.w}×${item.h}` : item.label });
+    chip.append(el("input", { type: "radio", name, value: key, checked: key === checked }), el("span", { textContent: item.short }));
+    box.append(chip);
+  }
+}
+
+// ---------- download / share ----------
+
+const fileName = () => `derodelap-${current().id}-${val("template")}-${val("platform")}.png`;
+const toBlob = () => new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("PNG maken lukte niet"))), "image/png"));
+const canShareFiles = (() => {
+  try { return !!navigator.canShare?.({ files: [new File([""], "post.png", { type: "image/png" })] }); } catch { return false; }
+})();
+
+// The PNG is made in the background after each change, so "Delen" can open the
+// share sheet straight from the tap (Safari doesn't allow waiting for it first)
+let version = 0, ready = null, prepTimer;
+function prepareExport() {
+  const v = ++version;
+  ready = null; clearTimeout(prepTimer);
+  if (canShareFiles) prepTimer = setTimeout(() => pngNow(v).catch(() => {}), 700);
+}
+async function pngNow(v = version) {
+  const blob = await toBlob();
+  if (v === version) ready = blob;
+  return blob;
+}
+
+async function download() {
+  const url = URL.createObjectURL(ready || (await pngNow()));
+  const a = el("a", { href: url, download: fileName() });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function share() {
+  // Copy the caption in the same tap: apps like Instagram ignore shared text, so it's ready to paste
+  copyText($("caption").value).then((ok) => ok && toast("Bijschrift gekopieerd: plak het bij je post"));
+  const file = new File([ready || (await pngNow())], fileName(), { type: "image/png" });
+  try {
+    await navigator.share({ files: [file] });
+  } catch (e) {
+    if (e.name === "NotAllowedError") toast("Tik nog een keer op Delen");
+    else if (e.name !== "AbortError") toast("Delen lukte niet: gebruik Download");
+  }
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  // Older browsers: copy from a hidden text box
+  const ta = el("textarea", { value: text, readOnly: true });
+  ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.append(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  ta.remove();
+  return ok;
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 4000);
+}
+
+// Full-screen view of the post
+function openViewer() {
+  const big = $("big");
+  big.width = canvas.width; big.height = canvas.height;
+  big.getContext("2d").drawImage(canvas, 0, 0);
+  document.body.classList.add("zoomed");
+  $("viewer").showModal();
 }
 
 async function init() {
@@ -506,27 +652,36 @@ async function init() {
   await Promise.all([document.fonts.load(`40px "${fallback}"`), buildWordmark()]);
   ctx.font = `100px ${F}`;
   CAP = ctx.measureText("H").actualBoundingBoxAscent / 100 || CAP;
-  for (const [k, v] of Object.entries(PLATFORMS)) $("platform").add(new Option(`${v.label} (${v.w}×${v.h})`, k));
-  for (const [k, v] of Object.entries(TEMPLATES)) $("template").add(new Option(v.label, k));
-  fillProducts();
 
-  $("search").oninput = () => { fillProducts(); selectProduct(); };
-  $("product").onchange = selectProduct;
-  $("platform").onchange = refresh;
-  $("template").onchange = () => { $("headline").value = ""; $("subline").value = ""; refresh(); };
-  for (const id of ["headline", "subline", "zoom"]) $(id).oninput = draw;
-  for (const id of ["fit", "showPrice"]) $(id).onchange = draw;
+  chips($("platforms"), "platform", PLATFORMS, "instagram");
+  chips($("templates"), "template", TEMPLATES, "spotlight");
+  buildProductList();
+
+  $("search").oninput = filterProducts;
+  $("search").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } }; // closes the phone keyboard
+  $("platforms").onchange = refresh;
+  $("templates").onchange = () => { $("headline").value = ""; $("subline").value = ""; refresh(); };
+  for (const id of ["headline", "subline"]) $(id).oninput = redraw;
+  for (const id of ["fit", "showPrice"]) $(id).onchange = redraw;
+  $("zoom").oninput = () => { setZoom($("zoom").value); redraw(); };
   $("caption").oninput = updateCount;
   $("upload").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    uploaded = await loadImage(URL.createObjectURL(f)); draw();
+    uploaded = await loadImage(URL.createObjectURL(f)); redraw();
   };
-  $("download").onclick = () => {
-    const a = document.createElement("a");
-    a.download = `derodelap-${current().id}-${$("template").value}-${$("platform").value}.png`;
-    a.href = canvas.toDataURL("image/png"); a.click();
+  $("stage").onclick = openViewer;
+  $("viewer").onclick = () => $("viewer").close();
+  $("viewer").onclose = () => { document.body.classList.remove("zoomed"); $("big").width = $("big").height = 0; }; // frees memory (iPhones are strict)
+  $("share").hidden = !canShareFiles;
+  $("share").onclick = share;
+  $("download").onclick = download;
+  $("copy").onclick = async () => {
+    const ok = await copyText($("caption").value);
+    $("copy").textContent = ok ? "Gekopieerd!" : "Lukt niet";
+    setTimeout(() => ($("copy").textContent = "Kopieer bijschrift"), 1500);
   };
-  $("copy").onclick = async () => { await navigator.clipboard.writeText($("caption").value); $("copy").textContent = "Gekopieerd!"; setTimeout(() => ($("copy").textContent = "Kopieer bijschrift"), 1500); };
-  await selectProduct();
+
+  if (products.length) choose(products[0].id);
+  filterProducts();
 }
 init();
