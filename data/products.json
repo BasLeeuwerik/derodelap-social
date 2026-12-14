@@ -136,6 +136,22 @@
     "inStock": false
   },
   {
+    "id": 96000,
+    "name": "Losse hamer en sikkel (voor g-string)",
+    "url": "https://derodelap.nl/product/losse-hamer-en-sikkel-voor-g-string/",
+    "price": 10,
+    "regularPrice": 10,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Overig"
+    ],
+    "image": "data/images/96000.jpg",
+    "thumb": "data/thumbs/96000.jpg",
+    "inStock": true
+  },
+  {
     "id": 95699,
     "name": "Regenboogveters 120 cm (2 stuks)",
     "url": "https://derodelap.nl/product/regenboogveters-120-cm/",
@@ -2791,7 +2807,7 @@
     ],
     "image": "data/images/1598.webp",
     "thumb": "data/thumbs/1598.webp",
-    "inStock": false
+    "inStock": true
   },
   {
     "id": 1597,
@@ -2807,7 +2823,7 @@
     ],
     "image": "data/images/1597.webp",
     "thumb": "data/thumbs/1597.webp",
-    "inStock": false
+    "inStock": true
   },
   {
     "id": 1577,
