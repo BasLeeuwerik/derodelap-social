@@ -303,7 +303,7 @@
     ],
     "image": "data/images/94463.jpg",
     "thumb": "data/thumbs/94463.jpg",
-    "inStock": false
+    "inStock": true
   },
   {
     "id": 94402,
