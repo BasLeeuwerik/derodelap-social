@@ -995,6 +995,22 @@
     "inStock": true
   },
   {
+    "id": 1077,
+    "name": "Hamer, sikkel en bloemen pin",
+    "url": "https://derodelap.nl/product/hamer-sikkel-en-bloemen-pin/",
+    "price": 4,
+    "regularPrice": 4,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "Hamer, sikkel met een bos bloemen op de achtergrond.\nDe bloemen zijn Anjers, een verwijzing naar de Portugese anjerrevolutie van 1974.",
+    "categories": [
+      "Buttons en pins"
+    ],
+    "image": "data/images/1077.jpg",
+    "thumb": "data/thumbs/1077.jpg",
+    "inStock": true
+  },
+  {
     "id": 952,
     "name": "Rode vlag (150&#215;90 cm)",
     "url": "https://derodelap.nl/product/rode-vlag/",
@@ -4604,22 +4620,6 @@
     ],
     "image": "data/images/1078.jpg",
     "thumb": "data/thumbs/1078.jpg",
-    "inStock": true
-  },
-  {
-    "id": 1077,
-    "name": "Hamer, sikkel en bloemen pin",
-    "url": "https://derodelap.nl/product/hamer-sikkel-en-bloemen-pin/",
-    "price": 4,
-    "regularPrice": 4,
-    "onSale": false,
-    "currency": "€",
-    "shortDescription": "Hamer, sikkel met een bos bloemen op de achtergrond.",
-    "categories": [
-      "Buttons en pins"
-    ],
-    "image": "data/images/1077.jpg",
-    "thumb": "data/thumbs/1077.jpg",
     "inStock": true
   },
   {
