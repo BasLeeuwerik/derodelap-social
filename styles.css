@@ -18,11 +18,14 @@ main { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr)
 .stage.busy canvas { opacity: .5; }
 .stage.busy::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; border: 3px solid rgba(220,69,60,.25); border-top-color: var(--red); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.stage:disabled { cursor: progress; }
 .stage:focus-visible { outline: none; }
 .stage:focus-visible canvas { outline: 3px solid var(--dark); outline-offset: 3px; }
 #size { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
 #size::after { content: " · klik om te vergroten"; }
 @media (hover: none) { #size::after { content: " · tik om te vergroten"; } }
+body.video #size::after { content: " · klik om de animatie af te spelen"; }
+@media (hover: none) { body.video #size::after { content: " · tik om af te spelen"; } }
 .actions { display: flex; gap: 10px; justify-content: center; }
 
 /* Full-screen view of the post */
@@ -85,6 +88,11 @@ input[type=file]::file-selector-button { min-height: 40px; padding: 0 16px; marg
 .btn:active { transform: translateY(1px); }
 .btn:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
 .btn.secondary, #share:not([hidden]) + #download { background: var(--dark); }
+.btn { white-space: nowrap; }
+#video.working { background: linear-gradient(90deg, var(--red) var(--p, 0%), var(--dark) 0); }
+/* While a video is being made, the settings are locked so the video can't change halfway */
+.controls { transition: opacity .2s; }
+.controls[inert] { opacity: .5; }
 .caption-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .count { font-size: 13px; color: var(--muted); }
 .count .over { color: var(--red); font-weight: 600; }
@@ -120,11 +128,15 @@ input[type=file]::file-selector-button { min-height: 40px; padding: 0 16px; marg
              background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
              box-shadow: 0 -1px 0 rgba(0,0,0,.08), 0 -8px 24px rgba(0,0,0,.06); }
   .actions .btn { flex: 1; min-height: 50px; font-size: 19px; }
+  .actions:has(#video:not([hidden])) .btn { flex: 1 1 0; min-width: 0; padding-inline: 8px; font-size: 17px; }
   /* While typing the keyboard needs the room */
   body:has(:is(input[type=search], input:not([type]), textarea):focus) .actions { display: none; }
 }
 
-@media (max-width: 359px) { #size::after { content: none; } }
+@media (max-width: 359px) {
+  #size::after, body.video #size::after { content: none; }
+  .actions:has(#video:not([hidden])) .btn { font-size: 15px; padding-inline: 6px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::after { transition: none !important; animation-duration: 2s !important; }

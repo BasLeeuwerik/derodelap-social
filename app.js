@@ -1,8 +1,8 @@
 const PLATFORMS = {
   instagram: { label: "Instagram feed", short: "IG feed", w: 1080, h: 1350, limit: 2200, utm: "instagram" },
-  igstory:   { label: "Instagram story", short: "IG story", w: 1080, h: 1920, limit: 2200, utm: "instagram" },
+  igstory:   { label: "Instagram story", short: "IG story", video: 60, w: 1080, h: 1920, limit: 2200, utm: "instagram" },
   x:         { label: "X", short: "X", w: 1600, h: 900, limit: 280, utm: "x" },
-  tiktok:    { label: "TikTok", short: "TikTok", w: 1080, h: 1920, limit: 2200, utm: "tiktok" },
+  tiktok:    { label: "TikTok", short: "TikTok", video: 600, w: 1080, h: 1920, limit: 2200, utm: "tiktok" },
   threads:   { label: "Threads", short: "Threads", w: 1080, h: 1350, limit: 500, utm: "threads" },
   mastodon:  { label: "Mastodon", short: "Mastodon", w: 1200, h: 675, limit: 500, utm: "mastodon" },
   bluesky:   { label: "Bluesky", short: "Bluesky", w: 1200, h: 675, limit: 300, utm: "bluesky" },
@@ -215,40 +215,69 @@ function fitText(text, maxW, maxH, maxSize, minSize, maxLines, leading = 1.2) {
   return f;
 }
 
-function textItem(f, color) {
-  return { h: f.h, draw(x, y) {
+// `each(box, paint)` (videos only) lets the caller draw every line with its own entrance effect
+function textItem(f, color, role) {
+  return { h: f.h, role, draw(x, y, each) {
     setFont(f.size); ctx.fillStyle = color; ctx.textBaseline = "alphabetic";
-    f.lines.forEach((l, i) => ctx.fillText(l, x, y + f.cap + i * f.adv));
+    f.lines.forEach((l, i) => {
+      const base = y + f.cap + i * f.adv;
+      if (!each) return ctx.fillText(l, x, base);
+      setFont(f.size);
+      each({ x, top: base - f.cap, w: ctx.measureText(l).width, cap: f.cap, size: f.size, text: l }, (dx = 0, dy = 0, n = l.length) => {
+        setFont(f.size); ctx.fillStyle = color; ctx.textBaseline = "alphabetic";
+        ctx.fillText(l.slice(0, n), x + dx, base + dy);
+        return ctx.measureText(l.slice(0, n)).width;
+      });
+    });
   } };
 }
 
 function gapItem(h) { return { h, draw() {} }; }
 
-// Label in a block, like "ACTUELE PRODUCTEN" on the site
+// Label in a block, like "ACTUELE PRODUCTEN" on the site. In videos `k` (0..1) unrolls it from the right
 function tagItem(text, size, maxW, bg, fg) {
   let s = size;
   const measure = () => { setFont(s, 0.03); return ctx.measureText(text).width + s * 0.9; };
   while (measure() > maxW && s > size * 0.5) s *= 0.95;
   const bw = measure(), cap = s * CAP, bh = cap + s * 0.7;
-  return { h: bh, w: bw, draw(x, y) {
-    ctx.fillStyle = bg; ctx.fillRect(x, y, bw, bh);
+  return { h: bh, w: bw, draw(x, y, k = 1) {
+    if (k >= 1) {
+      ctx.fillStyle = bg; ctx.fillRect(x, y, bw, bh);
+      setFont(s, 0.03); ctx.fillStyle = fg; ctx.textBaseline = "alphabetic";
+      ctx.fillText(text, x + s * 0.45, y + s * 0.35 + cap);
+      return;
+    }
+    if (k <= 0) return;
+    const ww = bw * outExpo(clamp(k / 0.55, 0, 1)), kt = outCubic(clamp((k - 0.35) / 0.65, 0, 1)), xx = x + bw - ww;
+    ctx.fillStyle = bg; ctx.fillRect(xx, y, ww, bh);
+    if (kt <= 0) return;
+    ctx.save(); ctx.beginPath(); ctx.rect(xx, y, ww, bh); ctx.clip();
     setFont(s, 0.03); ctx.fillStyle = fg; ctx.textBaseline = "alphabetic";
-    ctx.fillText(text, x + s * 0.45, y + s * 0.35 + cap);
+    ctx.fillText(text, x + s * 0.45, y + s * 0.35 + cap + (1 - kt) * bh);
+    ctx.restore();
   } };
 }
 
+// Price, with the old price struck through; in videos `strike` (0..1) draws the line across
 function priceItem(p, size, color) {
   const now = money(p, p.price), was = p.onSale && p.regularPrice > p.price ? money(p, p.regularPrice) : null;
   const cap = size * CAP, small = size * 0.55;
-  return { h: cap, draw(x, y) {
-    setFont(size); ctx.fillStyle = color; ctx.textBaseline = "alphabetic";
-    ctx.fillText(now, x, y + cap);
-    if (!was) return;
-    const wx = x + ctx.measureText(now).width + size * 0.3;
-    setFont(small); ctx.globalAlpha = 0.7;
-    ctx.fillText(was, wx, y + cap);
-    ctx.fillRect(wx - small * 0.05, y + cap - small * CAP * 0.55, ctx.measureText(was).width + small * 0.1, Math.max(2, small * 0.08));
-    ctx.globalAlpha = 1;
+  return { h: cap, role: "price", draw(x, y, each, strike = 1) {
+    const paint = (dx = 0, dy = 0) => {
+      const X = x + dx, Y = y + dy, a = ctx.globalAlpha;
+      setFont(size); ctx.fillStyle = color; ctx.textBaseline = "alphabetic";
+      ctx.fillText(now, X, Y + cap);
+      if (!was) return;
+      const wx = X + ctx.measureText(now).width + size * 0.3;
+      setFont(small); ctx.globalAlpha = a * 0.7;
+      ctx.fillText(was, wx, Y + cap);
+      ctx.fillRect(wx - small * 0.05, Y + cap - small * CAP * 0.55, (ctx.measureText(was).width + small * 0.1) * strike, Math.max(2, small * 0.08));
+      ctx.globalAlpha = a;
+    };
+    if (!each) return paint();
+    setFont(size); let pw = ctx.measureText(now).width;
+    if (was) { setFont(small); pw += size * 0.3 + ctx.measureText(was).width; }
+    each({ x, top: y, w: pw, cap, size, text: now }, paint);
   } };
 }
 
@@ -295,40 +324,70 @@ function background(w, h, u, th, story) {
   return bg;
 }
 
-// White print with the product photo, slightly tilted; `stack` adds two prints behind it (like the homepage)
+// White print with the product photo, slightly tilted; `stack` adds two prints behind it (like the homepage).
+// opts.fx (videos only): lift (shadow while in the air), stack [0..1, 0..1] (back prints sliding in),
+// front (offset of the front print, false = not yet), photoZoom, cover (lid over the photo, 1 = closed), glint (light sweep 0..1)
 function drawCard(cx, cy, cw, ch, border, angle, info, stack, opts) {
-  const shadow = (blur, off) => { ctx.shadowColor = "rgba(40,0,0,.32)"; ctx.shadowBlur = blur; ctx.shadowOffsetY = off; };
+  const fx = opts.fx || {};
+  const shadow = (blur, off, l = 1) => { ctx.shadowColor = "rgba(40,0,0,.32)"; ctx.shadowBlur = blur * l; ctx.shadowOffsetY = off * l; };
   ctx.save(); ctx.translate(cx, cy);
   if (stack) {
-    for (const [da, k] of [[9, 0.05], [4.5, 0.025]]) {
-      ctx.save(); ctx.translate(cw * k, -ch * k * 0.3); ctx.rotate(rad(angle + da));
+    [[9, 0.05], [4.5, 0.025]].forEach(([da, k], j) => {
+      const s = fx.stack ? fx.stack[j] : 1;
+      if (s <= 0) return;
+      ctx.save(); ctx.translate(cw * k + (1 - s) * cw * 1.4, -ch * k * 0.3); ctx.rotate(rad(angle + da + (1 - s) * 28));
       shadow(border * 2, border * 0.6); ctx.fillStyle = "#fbf8f2"; ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
       ctx.restore();
-    }
+    });
   }
+  if (fx.front === false) { ctx.restore(); return; }
+  if (fx.front) { ctx.translate(fx.front.dx || 0, fx.front.dy || 0); ctx.rotate(rad(fx.front.rot || 0)); }
   ctx.rotate(rad(angle));
-  shadow(border * 3, border); ctx.fillStyle = "#fff"; ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+  shadow(border * 3, border, fx.lift || 1); ctx.fillStyle = "#fff"; ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
   ctx.shadowColor = "transparent";
   const ix = -cw / 2 + border, iy = -ch / 2 + border, iw = cw - 2 * border, ih = ch - 2 * border;
-  if (info) {
+  if (fx.cover >= 1) {
+    // lid closed: the photo is hidden (also while fading in, when it would otherwise show through)
+  } else if (info) {
     ctx.fillStyle = info.bg; ctx.fillRect(ix, iy, iw, ih);
-    drawCropped(info, cropFor(info, iw / ih, opts.zoom, opts.whole), ix, iy, iw, ih);
+    drawCropped(info, cropFor(info, iw / ih, opts.zoom * (fx.photoZoom || 1), opts.whole), ix, iy, iw, ih);
   } else {
     ctx.fillStyle = brand.colors.primary; ctx.globalAlpha = 0.2; setFont(ih * 0.2);
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("FOTO", 0, 0);
     ctx.globalAlpha = 1; ctx.textAlign = "left";
   }
+  if (fx.cover > 0 || fx.glint != null) {
+    ctx.save(); ctx.beginPath(); ctx.rect(ix, iy, iw, ih); ctx.clip();
+    if (fx.glint != null) {
+      // A band of light sweeping across the photo
+      const gx = ix - iw * 0.45 + fx.glint * iw * 1.9, band = iw * 0.22, vx = Math.cos(rad(22)) * band, vy = Math.sin(rad(22)) * band;
+      const g = ctx.createLinearGradient(gx - vx, -vy, gx + vx, vy);
+      g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,.42)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);
+    }
+    if (fx.cover > 0) {
+      // A De Rode Lap lid that slides up off the photo, with a soft shadow under its edge
+      const py = iy - ih * (1 - fx.cover), edge = py + ih, sh = ih * 0.07;
+      const sg = ctx.createLinearGradient(0, edge, 0, edge + sh);
+      sg.addColorStop(0, "rgba(40,0,0,.3)"); sg.addColorStop(1, "rgba(40,0,0,0)");
+      ctx.fillStyle = sg; ctx.fillRect(ix, edge, iw, sh);
+      ctx.fillStyle = brand.colors.primary; ctx.fillRect(ix, py, iw, ih);
+      const lm = mark(brand.colors.cream), lw = iw * 0.62, lh = (lw * lm.height) / lm.width;
+      ctx.drawImage(lm, -lw / 2, py + ih / 2 - lh / 2, lw, lh);
+    }
+    ctx.restore();
+  }
   ctx.restore();
 }
 
-// Round price sticker, or a starburst for discounts
-function drawSticker(cx, cy, r, angle, fill, color, lines, burst) {
+// Round price sticker, or a starburst for discounts; `spin` turns only the burst's points (videos)
+function drawSticker(cx, cy, r, angle, fill, color, lines, burst, spin = 0) {
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad(angle));
   ctx.shadowColor = "rgba(40,0,0,.3)"; ctx.shadowBlur = r * 0.22; ctx.shadowOffsetY = r * 0.05;
   ctx.fillStyle = fill; ctx.beginPath();
   if (burst) {
     const n = 22;
-    for (let i = 0; i < n * 2; i++) { const a = (i * Math.PI) / n, rr = i % 2 ? r * 0.86 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    for (let i = 0; i < n * 2; i++) { const a = (i * Math.PI) / n + rad(spin), rr = i % 2 ? r * 0.86 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
     ctx.closePath();
   } else ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.fill(); ctx.shadowColor = "transparent";
@@ -354,13 +413,163 @@ function drawSticker(cx, cy, r, angle, fill, color, lines, burst) {
   ctx.textAlign = "left"; ctx.restore();
 }
 
-function drawBar(b, text, bg, fg) {
+function star(cx, cy, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.42 : r; ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fill();
+}
+
+// Call-to-action bar; in videos `scroll` (px) turns it into a running ticker with stars in between
+function drawBar(b, text, bg, fg, scroll = 0) {
   ctx.fillStyle = bg; ctx.fillRect(b.x, b.y, b.w, b.h);
   let s = b.h * 0.46; setFont(s, 0.04);
   while (ctx.measureText(text).width > b.w * 0.9) { s *= 0.95; setFont(s, 0.04); }
-  ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-  ctx.fillText(text, b.x + b.w / 2, b.y + (b.h + s * CAP) / 2);
-  ctx.textAlign = "left";
+  if (!scroll) {
+    ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(text, b.x + b.w / 2, b.y + (b.h + s * CAP) / 2);
+    ctx.textAlign = "left";
+    return;
+  }
+  const by = b.y + (b.h + s * CAP) / 2, tw = ctx.measureText(text).width, unit = tw + s * 2.2;
+  let x = b.x + (b.w - tw) / 2 - scroll;
+  x -= Math.ceil((x - b.x) / unit) * unit;
+  ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip();
+  ctx.fillStyle = fg; ctx.textBaseline = "alphabetic";
+  for (; x < b.x + b.w; x += unit) { ctx.fillText(text, x, by); star(x + tw + s * 1.1, by - (s * CAP) / 2, s * 0.42); }
+  ctx.restore();
+}
+
+// ---------- animation (video) ----------
+
+// animT = seconds into the video (null = the still image), animLen = length of the video in seconds
+let animT = null, animLen = 8;
+const prog = (t, start, dur) => clamp((t - start) / dur, 0, 1);
+const lerp = (a, b, k) => a + (b - a) * k;
+const outCubic = (x) => 1 - (1 - x) ** 3;
+const outExpo = (x) => (x >= 1 ? 1 : 1 - 2 ** (-10 * x));
+const inOutCubic = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
+const inOutSine = (x) => (1 - Math.cos(Math.PI * x)) / 2;
+const outBack = (x, s = 1.7) => 1 + (s + 1) * (x - 1) ** 3 + s * (x - 1) ** 2;
+// Gentle endless sway that eases in from `start`
+const wave = (t, start, speed, amp) => (t < start ? 0 : Math.sin((t - start) * speed) * amp * outCubic(Math.min(1, (t - start) / 0.8)));
+// Repeating moment: progress 0..1 of a `dur`-long event every `every` s from `start`, otherwise null
+const beat = (t, start, every, dur) => { if (t < start) return null; const k = ((t - start) % every) / dur; return k <= 1 ? k : null; };
+const glintAt = (k) => (k === null ? null : inOutSine(k));
+// Distance covered by something that speeds up smoothly to `speed` px/s
+const run = (t, start, speed, ramp = 0.8) => { const d = t - start; return d <= 0 ? 0 : d < ramp ? (speed * d * d) / (2 * ramp) : speed * (d - ramp / 2); };
+// Damped shake after an impact at `t0`
+const shake = (t, t0, amp) => (t < t0 ? 0 : amp * Math.exp(-(t - t0) * 9) * Math.sin((t - t0) * 55));
+
+// Each template has its own choreography: where every part of the post is at time t
+const MOTION = {
+  // Confident: the logo opens big and settles in the corner, lines rise up, the print lands softly
+  spotlight(t, L, w, h, u) {
+    const e = prog(t, 1.45, 1.0), o = outCubic(e), st = prog(t, 2.15, 0.55);
+    return {
+      mark: { sting: inOutCubic(prog(t, 0.45, 0.75)), punch: 1 + 0.12 * (1 - outCubic(prog(t, 0, 0.45))) },
+      tag: { k: prog(t, 1.0, 0.7) },
+      line: (role, i) => ({ kind: "rise", k: outExpo(prog(t, 1.05 + i * 0.1, 0.9)) }),
+      card: { show: e > 0, dy: (1 - outBack(e, 1.15)) * h * 0.5 + wave(t, 2.45, 1.3, 0.35 * u), rot: (1 - o) * -14 + wave(t, 2.45, 0.9, 0.35),
+              s: 1 + (1 - o) * 0.06, lift: 1 + (1 - o) * 2.5, glint: glintAt(beat(t, 2.6, 4.5, 0.9)),
+              photoZoom: 1 + 0.1 * (1 - outCubic(prog(t, 1.45, 1.6))) + 0.04 * inOutSine(prog(t, 3.05, Math.max(1, L - 3.05))) },
+      sticker: { s: outBack(st, 2.2), rot: (1 - outCubic(st)) * -35 + wave(t, 2.7, 2.4, 3) },
+      bar: { mode: "wipe", k: outExpo(prog(t, 2.4, 0.8)), scroll: run(t, 3.3, 0.11 * w) },
+    };
+  },
+  // Loud and fast: the discount opens the video, the headline slams in, the print crashes in with a shake
+  sale(t, L, w, h, u) {
+    const land = 1.4, e = prog(t, 0.95, land - 0.95), o = outCubic(e), pop = prog(t, 0, 0.45);
+    const fly = inOutCubic(prog(t, 0.85, land - 0.85)), pulse = beat(t, 1.7, 0.75, 0.32);
+    const throb = t > 0.45 ? 1 + 0.06 * Math.sin((t - 0.45) * 16) * (1 - fly) : 1;
+    return {
+      mark: { alpha: outCubic(prog(t, 0.5, 0.3)), dy: -(1 - outExpo(prog(t, 0.5, 0.5))) * 6 * u },
+      tag: { k: prog(t, 0.55, 0.4) },
+      line: (role, i) => ({ kind: "slam", k: prog(t, 0.65 + i * 0.09, 0.42) }),
+      strike: outCubic(prog(t, 1.75, 0.35)),
+      card: { show: e > 0, s: lerp(1.45, 1, outBack(e, 1.6)), rot: (1 - o) * 14 + wave(t, 1.9, 1.4, 0.5), dy: wave(t, 1.9, 1.8, 0.3 * u),
+              alpha: Math.min(1, e * 6), lift: 1 + (1 - o) * 3, glint: glintAt(beat(t, 2.0, 3, 0.6)),
+              photoZoom: 1 + 0.03 * inOutSine(prog(t, land, Math.max(1, L - land))) },
+      sticker: { s: outBack(pop, 2.4) * throb * (pulse === null ? 1 : 1 + 0.09 * Math.sin(pulse * Math.PI)),
+                 rot: (1 - outCubic(pop)) * 220, spin: Math.max(0, t - land) * 24, fly, big: 2.3 },
+      bar: { mode: "slide", k: outExpo(prog(t, 1.65, 0.5)), scroll: run(t, 2.15, 0.17 * w, 0.5) },
+      shake: { x: shake(t, land, 1.4 * u), y: shake(t + 0.02, land, 1.0 * u) },
+    };
+  },
+  // Calm, like unpacking: slow fades, then a De Rode Lap lid lifts off the new product
+  nieuw(t, L, w, h, u) {
+    const e = prog(t, 1.6, 1.1), io = inOutCubic(e), st = prog(t, 3.4, 0.7);
+    return {
+      mark: { sting: inOutCubic(prog(t, 0.75, 0.9)), alpha: outCubic(prog(t, 0, 0.6)) },
+      tag: { k: prog(t, 1.25, 0.9) },
+      line: (role, i) => ({ kind: "rise", k: inOutCubic(prog(t, 1.3 + i * 0.16, 1.1)) }),
+      card: { show: e > 0, alpha: outCubic(prog(t, 1.6, 0.5)), dy: (1 - io) * 10 * u + wave(t, 2.9, 0.9, 0.3 * u), rot: (1 - io) * 3 + wave(t, 2.9, 0.7, 0.25),
+              cover: 1 - inOutCubic(prog(t, 2.5, 1.0)), glint: glintAt(beat(t, 3.9, 6, 1.2)),
+              photoZoom: 1 + 0.16 * (1 - outCubic(prog(t, 2.5, 2.0))) + 0.03 * inOutSine(prog(t, 4.5, Math.max(1, L - 4.5))) },
+      sticker: { s: lerp(0.55, 1, outBack(st, 1.4)), alpha: outCubic(Math.min(1, st * 2)), rot: (1 - outCubic(st)) * 12 + wave(t, 4.1, 1.3, 2) },
+      bar: { mode: "wipe", k: inOutCubic(prog(t, 3.7, 1.0)), scroll: run(t, 4.7, 0.07 * w, 1.2) },
+    };
+  },
+  // A poster going up: colour blocks reveal the lines, the subline is typed, the prints are thrown on the pile
+  statement(t, L, w, h, u) {
+    const e = prog(t, 2.0, 0.65), o = outCubic(e), st = prog(t, 2.55, 0.5);
+    return {
+      mark: { clip: outExpo(prog(t, 0.05, 0.6)) },
+      line: (role, i, n) => {
+        if (role !== "sub") return { kind: "block", k: prog(t, 0.3 + i * 0.2, 0.8) };
+        const start = 0.75 + n * 0.2 + (i - n) * 0.7, end = start + 0.7;
+        return { kind: "type", k: prog(t, start, 0.7), cursor: t >= start && t < end + 1.6 && (t < end || Math.floor(t * 2.6) % 2 === 0) };
+      },
+      card: { show: t >= 1.5, stack: [outCubic(prog(t, 1.5, 0.6)), outCubic(prog(t, 1.72, 0.6))],
+              front: e > 0 ? { dx: (1 - outBack(e, 1.25)) * w * 1.05, rot: (1 - o) * 20 } : false, lift: 1 + (1 - o) * 2,
+              dy: wave(t, 2.8, 1.1, 0.3 * u), glint: glintAt(beat(t, 3.0, 5, 0.9)),
+              photoZoom: 1 + 0.04 * inOutSine(prog(t, 2.65, Math.max(1, L - 2.65))) },
+      sticker: { s: outBack(st, 2.4), rot: (1 - outCubic(st)) * 50 + wave(t, 3.1, 2, 2.5) },
+    };
+  },
+};
+
+// One line of text coming in: m = { kind, k (0..1), cursor }; paint(dx, dy, chars) draws it
+function lineEffect(m, box, paint, accent) {
+  const { kind, k } = m, { x, top, w, cap, size } = box;
+  if (k <= 0 && !m.cursor) return;
+  ctx.save();
+  if (kind === "rise") {
+    // slides up from behind an invisible edge
+    ctx.beginPath(); ctx.rect(x - size, top - size * 0.45, w + 2 * size, cap + size * 0.7); ctx.clip();
+    paint(0, (1 - k) * size * 1.25);
+  } else if (kind === "slam") {
+    const s = 1 + 0.9 * (1 - outBack(k, 1.8)), cx = x + w / 2, cy = top + cap / 2;
+    ctx.globalAlpha *= Math.min(1, k * 5);
+    ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-cx, -cy);
+    paint(0, 0);
+  } else if (kind === "block") {
+    // a colour block runs across, then pulls back and leaves the text behind
+    const bx = x - size * 0.12, bw = w + size * 0.24, by = top - size * 0.16, bh = cap + size * 0.32;
+    ctx.fillStyle = accent;
+    if (k < 0.5) ctx.fillRect(bx, by, bw * outExpo(k * 2), bh);
+    else {
+      const cut = bx + bw * inOutCubic(k * 2 - 1);
+      ctx.save(); ctx.beginPath(); ctx.rect(bx - size, by - size, cut - bx + size, bh + 2 * size); ctx.clip(); paint(0, 0); ctx.restore();
+      if (cut < bx + bw) { ctx.fillStyle = accent; ctx.fillRect(cut, by, bx + bw - cut, bh); }
+    }
+  } else if (kind === "type") {
+    const n = Math.round(clamp(k, 0, 1) * box.text.length), tw = n > 0 ? paint(0, 0, n) : 0;
+    if (m.cursor) { ctx.fillStyle = accent; ctx.fillRect(x + tw + size * 0.08, top - size * 0.05, Math.max(2, size * 0.1), cap + size * 0.1); }
+  }
+  ctx.restore();
+}
+
+// The wordmark. In videos it can open big in the middle of the frame and move to its corner (sting),
+// fade or drop in, or be wiped in from the left
+function drawMark(mk, x, y, mw, mh, m) {
+  if (!m) return ctx.drawImage(mk, x, y, mw, mh);
+  const W = canvas.width, H = canvas.height, k = m.sting ?? 1, bigW = W * 0.74 * (m.punch || 1);
+  const sw = bigW * (mw / bigW) ** k, sh = (sw * mh) / mw;
+  const cx = lerp(W / 2, x + mw / 2, k), cy = lerp(H * 0.46, y + mh / 2, k) + (m.dy || 0);
+  ctx.save(); ctx.globalAlpha *= m.alpha ?? 1;
+  if (m.clip != null) { ctx.beginPath(); ctx.rect(x, y - mh, mw * m.clip, mh * 3); ctx.clip(); }
+  ctx.drawImage(mk, cx - sw / 2, cy - sh / 2, sw, sh);
+  ctx.restore();
 }
 
 // ---------- the post ----------
@@ -370,7 +579,8 @@ function draw() {
   const key = val("template"), T = TEMPLATES[key], th = theme(T.theme);
   const { w, h } = PLATFORMS[val("platform")];
   canvas.width = w; canvas.height = h;
-  $("size").textContent = `${PLATFORMS[val("platform")].label} · ${w} × ${h} px`;
+  const size = `${PLATFORMS[val("platform")].label} · ${w} × ${h} px`;
+  if ($("size").textContent !== size) $("size").textContent = size;
 
   const u = Math.min(w, h) / 100, pad = 6 * u;
   const kind = w / h > 1.25 ? "landscape" : h / w > 1.5 ? "story" : "portrait";
@@ -383,6 +593,9 @@ function draw() {
 
   // Background with a halftone corner and a little print grain
   ctx.drawImage(background(w, h, u, th, story), 0, 0);
+  // Videos: where every part of the post is at this moment
+  const M = animT === null ? null : MOTION[key](animT, animLen, w, h, u);
+  if (M?.shake) { ctx.save(); ctx.translate(M.shake.x, M.shake.y); }
 
   // Stories/TikTok: keep text clear of the app's own buttons at the top and bottom
   const top = story ? h * 0.1 : pad;
@@ -390,7 +603,7 @@ function draw() {
 
   // Wordmark, like the site header
   const navH = (land ? 4.4 : 3.6) * u, mk = mark(th.mark), mkW = (navH * mk.width) / mk.height;
-  ctx.drawImage(mk, pad, top, mkW, navH);
+  drawMark(mk, pad, top, mkW, navH, M?.mark);
 
   // Call-to-action bar, like the cream bars on the site: in the text column (landscape)
   // or as a full-width strip along the bottom (portrait, story)
@@ -410,13 +623,13 @@ function draw() {
     const tag = tagItem(sub, (land ? 4 : 3.4) * u, land ? colW : w - 2 * pad - mkW - 4 * u,
       sale ? brand.colors.dark : th.tagBg, sale ? brand.colors.cream : th.tagText);
     if (land) before.push(tag, gapItem(2.8 * u));
-    else tag.draw(w - pad - tag.w, top + (navH - tag.h) / 2);
+    else tag.draw(w - pad - tag.w, top + (navH - tag.h) / 2, M ? M.tag.k : 1);
   }
 
   // Text: headline, then subline (statement) or price (sale)
   const textTop = top + navH + (land ? 6 : 4.5) * u;
   const textBottom = (bar && land ? bar.y : bottom) - 5 * u;
-  if (statement) after.push(gapItem(3.2 * u), textItem(fitText(sub, colW, 13 * u, (land ? 7 : 6) * u, 3 * u, 2), th.text));
+  if (statement) after.push(gapItem(3.2 * u), textItem(fitText(sub, colW, 13 * u, (land ? 7 : 6) * u, 3 * u, 2), th.text, "sub"));
   if (sale && showPrice) after.push(gapItem(3.2 * u), priceItem(p, (land ? 10 : 8) * u, th.text));
   const fixedH = [...before, ...after].reduce((s, i) => s + i.h, 0);
 
@@ -449,10 +662,15 @@ function draw() {
       if (printSize(cardW, areaH(bigger)).ch >= ch0 - u) headFit = bigger;
     }
   }
-  const items = [...before, textItem(headFit, th.text), ...after];
+  const items = [...before, textItem(headFit, th.text, "head"), ...after];
   const textH = items.reduce((s, i) => s + i.h, 0);
   let y = land ? textTop + Math.max(0, (textBottom - textTop - textH) / 2) : textTop;
-  for (const it of items) { it.draw(pad, y); y += it.h; }
+  let lineNo = 0;
+  for (const it of items) {
+    if (!M || !it.role) it.draw(pad, y);
+    else it.draw(pad, y, (box, paint) => lineEffect(M.line(it.role, lineNo++, headFit.lines.length), box, paint, th.text), M.strike ?? 1);
+    y += it.h;
+  }
 
   // Product print: framed to the product's own shape
   const area = land
@@ -461,24 +679,52 @@ function draw() {
   const { cw, ch } = printSize(area.w, area.h);
   // Portrait: centre print + sticker together; landscape: centre the print in its column
   const cx = land ? area.x + area.w / 2 : pad + (w - 2 * pad - cw - over) / 2 + cw / 2, cy = area.y + area.h / 2;
-  drawCard(cx, cy, cw, ch, border, T.angle, info, statement, opts);
+  if (!M) drawCard(cx, cy, cw, ch, border, T.angle, info, statement, opts);
+  else if (M.card.show) {
+    const c = M.card;
+    ctx.save(); ctx.globalAlpha = c.alpha ?? 1;
+    ctx.translate(cx + (c.dx || 0), cy + (c.dy || 0)); ctx.rotate(rad(c.rot || 0)); ctx.scale(c.s || 1, c.s || 1); ctx.translate(-cx, -cy);
+    drawCard(cx, cy, cw, ch, border, T.angle, info, statement, { ...opts, fx: c });
+    ctx.restore();
+  }
 
   // Sticker on the edge of the print
   let sx = land ? cx - cw / 2 + r * 0.05 : cx + cw / 2 - r * 0.05;
   const sy = clamp(cy - ch / 2 + r * 0.85, r + u, h - r - u);
   sx = clamp(sx, r + 1.5 * u, w - r - 1.5 * u);
+  // In videos the sticker can pop, spin, pulse or fly in from the middle of the frame
+  const placeSticker = (angle, fillC, textC, lines, burst) => {
+    const st = M?.sticker;
+    if (!st) return drawSticker(sx, sy, r, angle, fillC, textC, lines, burst);
+    if (!(st.s > 0) || st.alpha === 0) return;
+    const fly = st.fly ?? 1, sc = st.s * lerp(st.big || 1, 1, fly);
+    ctx.save(); ctx.globalAlpha *= st.alpha ?? 1;
+    ctx.translate(lerp(w / 2, sx, fly), lerp(h * 0.5, sy, fly)); ctx.scale(sc, sc); ctx.translate(-sx, -sy);
+    drawSticker(sx, sy, r, angle + (st.rot || 0), fillC, textC, lines, burst, st.spin || 0);
+    ctx.restore();
+  };
   if (sale) {
     const pct = p.onSale && p.regularPrice > p.price ? Math.round((1 - p.price / p.regularPrice) * 100) : 0;
     const lines = pct > 0 ? [{ text: `-${pct}%`, rel: 0.62 }, { text: "KORTING", rel: 0.2, track: 0.08 }] : [{ text: "SALE", rel: 0.55 }];
-    drawSticker(sx, sy, r, 10, brand.colors.cream, brand.colors.primary, lines, true);
+    placeSticker(10, brand.colors.cream, brand.colors.primary, lines, true);
   } else if (showPrice) {
     const lines = p.onSale && p.regularPrice > p.price
       ? [{ text: money(p, p.regularPrice), rel: 0.24, strike: true, dim: true }, { text: money(p, p.price), rel: 0.5 }]
       : [{ text: money(p, p.price), rel: 0.52 }];
-    drawSticker(sx, sy, r, -8, th.sticker, th.stickerText, lines, false);
+    placeSticker(-8, th.sticker, th.stickerText, lines, false);
   }
 
-  if (bar) drawBar(bar, CTA, th.bar, th.barText);
+  if (M?.shake) ctx.restore(); // the full-width bar doesn't shake
+  if (bar) {
+    if (!M) drawBar(bar, CTA, th.bar, th.barText);
+    else if (M.bar.k > 0) {
+      ctx.save();
+      if (M.bar.mode === "wipe") { ctx.beginPath(); ctx.rect(bar.x, bar.y, bar.w * M.bar.k, bar.h); ctx.clip(); }
+      else ctx.translate(0, (1 - M.bar.k) * (h - bar.y));
+      drawBar(bar, CTA, th.bar, th.barText, M.bar.scroll);
+      ctx.restore();
+    }
+  }
   ctx.letterSpacing = "0px";
 }
 
@@ -493,6 +739,7 @@ let queued = false;
 function redraw() {
   if (queued) return;
   queued = true;
+  clearVideo();
   requestAnimationFrame(() => { queued = false; draw(); prepareExport(); });
 }
 
@@ -501,6 +748,16 @@ function refresh() {
   $("headline").placeholder = p.name.toUpperCase();
   $("subline").placeholder = t.sub(p).toUpperCase();
   $("caption").value = buildCaption(); updateCount(); redraw();
+  // Video only for story formats, up to the platform's maximum length
+  const max = PLATFORMS[val("platform")].video;
+  $("video").hidden = $("vlenField").hidden = !max;
+  document.body.classList.toggle("video", !!max);
+  if (max) { $("vlen").max = max; setLen(Math.min(Number($("vlen").value), max)); }
+}
+
+function setLen(v) {
+  $("vlen").value = v;
+  $("vlenOut").value = v >= 60 ? `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")} min` : `${v} s`;
 }
 
 function setZoom(v) { $("zoom").value = v; $("zoomOut").value = `${v}%`; }
@@ -571,7 +828,15 @@ function chips(box, name, items, checked) {
 // ---------- download / share ----------
 
 const fileName = () => `derodelap-${current().id}-${val("template")}-${val("platform")}.png`;
-const toBlob = () => new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("PNG maken lukte niet"))), "image/png"));
+const canvasBlob = () => new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("PNG maken lukte niet"))), "image/png"));
+// Always the still image, also while an animation plays (toBlob copies the canvas straight away)
+function toBlob() {
+  if (animT === null) return canvasBlob();
+  const t = animT; animT = null; draw();
+  const blob = canvasBlob();
+  animT = t; draw();
+  return blob;
+}
 const canShareFiles = (() => {
   try { return !!navigator.canShare?.({ files: [new File([""], "post.png", { type: "image/png" })] }); } catch { return false; }
 })();
@@ -590,11 +855,15 @@ async function pngNow(v = version) {
   return blob;
 }
 
-async function download() {
-  const url = URL.createObjectURL(ready || (await pngNow()));
-  const a = el("a", { href: url, download: fileName() });
+function saveFile(file) {
+  const url = URL.createObjectURL(file);
+  const a = el("a", { href: url, download: file.name });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function download() {
+  saveFile(new File([ready || (await pngNow())], fileName(), { type: "image/png" }));
 }
 
 async function share() {
@@ -627,13 +896,186 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 4000);
 }
 
-// Full-screen view of the post
+// ---------- video ----------
+
+const FPS = 30;
+// On phones a finished video is shared with a second tap (the share sheet needs a fresh tap)
+const shareVideos = canShareFiles && matchMedia("(pointer: coarse)").matches;
+let videoFile = null; // the last video made; cleared as soon as anything changes
+let job = null;       // the video being made right now; tapping the button again sets job.stop
+
+// k = progress (0..1) while a video is being made
+function setVideoButton(k) {
+  const b = $("video"), working = k != null;
+  b.textContent = working ? `Stop · ${Math.floor(k * 100)}%` : videoFile ? (shareVideos ? "Video delen" : "Video opslaan") : "Video";
+  b.classList.toggle("working", working);
+  if (working) b.style.setProperty("--p", `${(k * 100).toFixed(1)}%`);
+}
+function clearVideo() { if (videoFile) { videoFile = null; setVideoButton(); } }
+
+// Sharp for stories; long videos get a lower bitrate, so even 10 minutes stays around 150 MB
+const bitrate = (seconds) => Math.round(clamp(1.2e9 / seconds, 2e6, 8e6));
+
+async function encoderConfig(w, h, seconds) {
+  if (!window.VideoEncoder || !window.VideoFrame) return null;
+  for (const codec of ["avc1.640028", "avc1.4d0028", "avc1.42e028"]) {
+    const cfg = { codec, width: w, height: h, bitrate: bitrate(seconds), framerate: FPS, avc: { format: "avc" } };
+    try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch {}
+  }
+  return null;
+}
+
+// Keeps the MP4 as the pieces the muxer writes, instead of one ever-growing buffer (too much memory
+// for long videos on a phone). At the end the muxer fills in some bytes near the start of the file.
+function piecesTarget(StreamTarget) {
+  let parts = [], end = 0;
+  const target = new StreamTarget({
+    onData(data, position) {
+      const e = position + data.byteLength;
+      if (position < end) {
+        // Overwrites earlier bytes: cut them out of the parts already there
+        parts = parts.flatMap((q) => {
+          const qe = q.position + q.data.byteLength;
+          if (qe <= position || q.position >= e) return [q];
+          const keep = [];
+          if (q.position < position) keep.push({ position: q.position, data: q.data.subarray(0, position - q.position) });
+          if (qe > e) keep.push({ position: e, data: q.data.subarray(e - q.position) });
+          return keep;
+        });
+      }
+      parts.push({ position, data });
+      end = Math.max(end, e);
+    },
+  });
+  target.blob = (type) => {
+    parts.sort((a, b) => a.position - b.position);
+    const out = [];
+    let at = 0;
+    for (const q of parts) {
+      if (q.position > at) out.push(new Uint8Array(q.position - at)); // space the muxer kept free: zeros, as in a file
+      out.push(q.data); at = q.position + q.data.byteLength;
+    }
+    parts = [];
+    return new Blob(out, { type });
+  };
+  return target;
+}
+
+// Draws the animation frame by frame and encodes it as an MP4 (H.264): perfectly smooth, even on a slow phone
+async function renderVideo(seconds, progress, job) {
+  const cfg = await encoderConfig(canvas.width, canvas.height, seconds);
+  if (!cfg) return recordVideo(seconds, progress, job);
+  const { Muxer, StreamTarget } = await import("./vendor/mp4-muxer.mjs");
+  const frames = Math.round(seconds * FPS), us = 1e6 / FPS, target = piecesTarget(StreamTarget);
+  // The index goes at the start of the file (room is kept for it), so apps can start playing straight away
+  const muxer = new Muxer({ target, video: { codec: "avc", width: cfg.width, height: cfg.height, frameRate: FPS },
+                            fastStart: { expectedVideoChunks: frames } });
+  let failed = null;
+  const encoder = new VideoEncoder({
+    output: (chunk, meta) => { try { muxer.addVideoChunk(chunk, meta); } catch (e) { failed ??= e; } },
+    error: (e) => (failed ??= e),
+  });
+  try {
+    encoder.configure(cfg);
+    for (let i = 0; i < frames; i++) {
+      if (failed) throw failed;
+      if (job.stop) return null;
+      animT = i / FPS; draw();
+      const frame = new VideoFrame(canvas, { timestamp: Math.round(i * us), duration: Math.round(us), alpha: "discard" });
+      encoder.encode(frame, { keyFrame: i % (FPS * 2) === 0 });
+      frame.close();
+      // Let the encoder keep up, and give the page a moment now and then (progress, the Stop button)
+      while (encoder.encodeQueueSize > 4 && !failed) await new Promise((ok) => setTimeout(ok, 1));
+      if (i % 6 === 0) { progress(i / frames); await new Promise((ok) => setTimeout(ok)); }
+    }
+    await encoder.flush();
+    if (failed) throw failed;
+    muxer.finalize();
+    return target.blob("video/mp4");
+  } finally {
+    if (encoder.state !== "closed") encoder.close();
+  }
+}
+
+// Browsers without a video encoder: play the animation and record it as it plays
+async function recordVideo(seconds, progress, job) {
+  const type = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find((t) => window.MediaRecorder?.isTypeSupported?.(t));
+  if (!type || !canvas.captureStream) throw new Error("deze browser kan geen video maken");
+  const rec = new MediaRecorder(canvas.captureStream(FPS), { mimeType: type, videoBitsPerSecond: bitrate(seconds) }), chunks = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const done = new Promise((ok) => (rec.onstop = ok));
+  rec.start();
+  const t0 = performance.now();
+  await new Promise((ok) => {
+    const frame = () => {
+      animT = Math.min(seconds, (performance.now() - t0) / 1000); draw(); progress(animT / seconds);
+      if (animT < seconds && !job.stop) requestAnimationFrame(frame); else ok();
+    };
+    frame();
+  });
+  rec.stop(); await done;
+  return job.stop ? null : new Blob(chunks, { type: type.split(";")[0] });
+}
+
+async function shareVideo(file) {
+  if (!navigator.canShare?.({ files: [file] })) return saveFile(file);
+  copyText($("caption").value).then((ok) => ok && toast("Bijschrift gekopieerd: plak het bij je post"));
+  try { await navigator.share({ files: [file] }); }
+  catch (e) {
+    if (e.name === "NotAllowedError") toast("Tik nog een keer op Video delen");
+    else if (e.name !== "AbortError") saveFile(file);
+  }
+}
+
+async function makeVideo() {
+  if (job) { job.stop = true; return; } // tapped while it's being made: stop
+  if (videoFile) return shareVideos ? shareVideo(videoFile) : saveFile(videoFile); // already made: share or save it again
+  const seconds = Number($("vlen").value), me = (job = { stop: false });
+  animLen = seconds;
+  // Lock the settings so the video can't change halfway, and keep the screen on (long videos take a while)
+  $("controls").inert = true; $("stage").disabled = true; setVideoButton(0);
+  const awake = navigator.wakeLock?.request("screen").catch(() => null); // not awaited: rendering never waits for it
+  try {
+    const blob = await renderVideo(seconds, setVideoButton, me);
+    if (blob) videoFile = new File([blob], fileName().replace(/\.png$/, blob.type.includes("mp4") ? ".mp4" : ".webm"), { type: blob.type });
+  } catch (e) {
+    toast(`Video maken lukte niet: ${e.message || e}`);
+  } finally {
+    job = null; animT = null; draw();
+    $("controls").inert = false; $("stage").disabled = false; setVideoButton();
+    awake?.then((lock) => lock?.release()).catch(() => {});
+  }
+  if (me.stop) return toast("Video gestopt");
+  if (!videoFile) return;
+  if (shareVideos) toast("Video klaar: tik op Video delen");
+  else saveFile(videoFile);
+}
+
+// Full-screen view of the post; for video formats it plays the animation in a loop
+let playing = 0;
 function openViewer() {
-  const big = $("big");
+  const big = $("big"), bctx = big.getContext("2d");
   big.width = canvas.width; big.height = canvas.height;
-  big.getContext("2d").drawImage(canvas, 0, 0);
+  bctx.drawImage(canvas, 0, 0);
   document.body.classList.add("zoomed");
   $("viewer").showModal();
+  if (!PLATFORMS[val("platform")].video) return;
+  const id = ++playing, t0 = performance.now();
+  animLen = Number($("vlen").value);
+  const frame = () => {
+    if (id !== playing) return;
+    animT = Math.min(animLen, ((performance.now() - t0) / 1000) % (animLen + 1)); // holds the end for a second, then starts over
+    draw(); bctx.drawImage(canvas, 0, 0);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+function closeViewer() {
+  playing++;
+  if (animT !== null) { animT = null; draw(); }
+  document.body.classList.remove("zoomed");
+  $("big").width = $("big").height = 0; // frees memory (iPhones are strict)
 }
 
 async function init() {
@@ -671,10 +1113,12 @@ async function init() {
   };
   $("stage").onclick = openViewer;
   $("viewer").onclick = () => $("viewer").close();
-  $("viewer").onclose = () => { document.body.classList.remove("zoomed"); $("big").width = $("big").height = 0; }; // frees memory (iPhones are strict)
+  $("viewer").onclose = closeViewer;
   $("share").hidden = !canShareFiles;
   $("share").onclick = share;
   $("download").onclick = download;
+  $("video").onclick = makeVideo;
+  $("vlen").oninput = () => { setLen(Number($("vlen").value)); clearVideo(); };
   $("copy").onclick = async () => {
     const ok = await copyText($("caption").value);
     $("copy").textContent = ok ? "Gekopieerd!" : "Lukt niet";

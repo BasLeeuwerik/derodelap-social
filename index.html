@@ -24,10 +24,11 @@
     <div class="actions">
       <button type="button" id="share" class="btn" hidden>Delen</button>
       <button type="button" id="download" class="btn">Download</button>
+      <button type="button" id="video" class="btn secondary" hidden>Video</button>
     </div>
   </section>
 
-  <section class="controls">
+  <section class="controls" id="controls">
     <div class="field">
       <label for="search">Product</label>
       <input id="search" type="search" placeholder="Zoek op naam of categorie…" autocomplete="off" enterkeyhint="search">
@@ -41,6 +42,7 @@
     <label class="check"><input id="showPrice" type="checkbox" checked> Prijs tonen</label>
     <label class="field">Zoom foto <span class="range"><input id="zoom" type="range" min="50" max="200" value="100"><output id="zoomOut" for="zoom">100%</output></span></label>
     <label class="check"><input id="fit" type="checkbox"> Hele foto tonen (niet bijsnijden)</label>
+    <label class="field" id="vlenField" hidden>Videolengte <span class="range"><input id="vlen" type="range" min="3" max="60" step="1" value="8"><output id="vlenOut" for="vlen">8 s</output></span><small>Elke template heeft een eigen animatie: open het voorbeeld om hem af te spelen.</small></label>
     <label class="field">Eigen foto (optioneel) <input id="upload" type="file" accept="image/*"></label>
     <label class="field">Bijschrift <textarea id="caption" rows="8"></textarea></label>
     <div class="caption-bar">
