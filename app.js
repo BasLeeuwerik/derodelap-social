@@ -17,12 +17,25 @@ const TEMPLATES = {
   sale:      { label: "Aanbieding", short: "Aanbieding", theme: "red", angle: 2.5, sub: () => "Aanbieding" },
   nieuw:     { label: "Nieuw binnen", short: "Nieuw binnen", theme: "cream", angle: -2.5, sub: () => "Nieuw binnen" },
   statement: { label: "Statement (zoals de homepage)", short: "Statement", theme: "red", angle: 5, sub: () => "Nu op derodelap.nl" },
+  mededeling: { label: "Mededeling (zonder product)", short: "Mededeling", theme: "red", angle: -1.5, notice: true, sub: () => notice().tag },
 };
+
+// Ready-made texts for the Mededeling template (everything can be changed in the form)
+const NOTICES = {
+  offline:  { short: "Website offline", label: "De webshop is even niet bereikbaar", emoji: "🛠️", tag: "Mededeling", link: false,
+              head: "Webshop tijdelijk offline", text: "De webshop is even niet bereikbaar. We werken eraan en zijn er snel weer!" },
+  shipping: { short: "Verzending vertraagd", label: "Bestellingen zijn langer onderweg", emoji: "📦", tag: "Let op",
+              head: "Verzending vertraagd", text: "Door de drukte rond de feestdagen kan je bestelling langer onderweg zijn. Bedankt voor je geduld!" },
+  holiday:  { short: "Vakantie", label: "Even geen verzending", emoji: "🌴", tag: "Vakantie",
+              head: "We zijn even weg", text: "We nemen even vakantie. Bestellen kan gewoon: we versturen alles zodra we terug zijn." },
+  own:      { short: "Eigen tekst", label: "Schrijf je eigen mededeling", emoji: "📢", tag: "Mededeling", head: "", text: "" },
+};
+const notice = () => NOTICES[val("notice")] || NOTICES.offline;
 const CTA = "BESTEL NU OP DERODELAP.NL";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("canvas"), ctx = canvas.getContext("2d");
-let brand, products = [], photo = null, uploaded = null, F = "", CAP = 0.73, selectedId = null;
+let brand, products = [], photo = null, uploaded = null, F = "", BODY = "", CAP = 0.73, selectedId = null;
 const marks = {};
 
 const money = (p, v) => `${p.currency}${v.toFixed(2).replace(".", ",")}`;
@@ -37,9 +50,9 @@ function loadImage(src) {
 
 // ---------- captions ----------
 
-function trackedUrl(p, platform) {
-  if (!brand.utm) return p.url;
-  const u = new URL(p.url);
+function trackedUrl(url, platform) {
+  if (!brand.utm) return url;
+  const u = new URL(url);
   u.searchParams.set("utm_source", PLATFORMS[platform].utm);
   u.searchParams.set("utm_medium", "social");
   u.searchParams.set("utm_campaign", val("template"));
@@ -47,13 +60,20 @@ function trackedUrl(p, platform) {
 }
 
 function buildCaption() {
-  const p = current(), plat = val("platform"), t = val("template");
+  const plat = val("platform"), t = val("template");
+  if (TEMPLATES[t].notice) {
+    // Announcement: its headline and text, and a link to the shop (not while the shop is offline)
+    const n = notice(), head = $("headline").value.replace(/\s*[\n|]\s*/g, " ").trim() || n.head || "Mededeling";
+    const link = n.link === false ? "" : trackedUrl(`https://${brand.website}/`, plat);
+    return [`${n.emoji} ${head}`, $("message").value.trim(), link, brand.hashtags.join(" ")].filter(Boolean).join("\n\n");
+  }
+  const p = current();
   const price = p.onSale ? `Nu ${money(p, p.price)} (was ${money(p, p.regularPrice)})` : money(p, p.price);
   const intro = { spotlight: `✨ ${p.name}`, sale: `🔥 Aanbieding: ${p.name}`, nieuw: `🆕 Nieuw binnen: ${p.name}`, statement: `📢 ${p.name}` }[t];
   const tags = [...brand.hashtags, ...p.categories.filter((c) => !META_CATEGORY.test(c)).map((c) => "#" + c.toLowerCase().replace(/[^a-z0-9]/g, ""))].join(" ");
   // Short platforms get a short caption
   const short = PLATFORMS[plat].limit <= 300;
-  return [intro, short ? "" : p.shortDescription, price, trackedUrl(p, plat), tags].filter(Boolean).join("\n\n");
+  return [intro, short ? "" : p.shortDescription, price, trackedUrl(p.url, plat), tags].filter(Boolean).join("\n\n");
 }
 
 function updateCount() {
@@ -177,7 +197,8 @@ function drawCropped(info, c, dx, dy, dw, dh) {
 
 // ---------- drawing helpers ----------
 
-function setFont(size, track = 0) { ctx.font = `${size}px ${F}`; ctx.letterSpacing = `${size * track}px`; }
+// Heading font (BN Dopeneck), or with `body` the shop's text font (Rubik)
+function setFont(size, track = 0, body = false) { ctx.font = body ? `500 ${size}px ${BODY}` : `${size}px ${F}`; ctx.letterSpacing = `${size * track}px`; }
 
 function wrapLines(text, maxW) {
   const lines = [];
@@ -193,13 +214,13 @@ function wrapLines(text, maxW) {
 }
 
 // Largest font size at which `text` fits in maxW × maxH on at most maxLines lines
-function fitText(text, maxW, maxH, maxSize, minSize, maxLines, leading = 1.2) {
+function fitText(text, maxW, maxH, maxSize, minSize, maxLines, leading = 1.2, body = false) {
   let f;
   for (let size = maxSize; ; size *= 0.97) {
     if (size < minSize) size = minSize;
-    setFont(size);
+    setFont(size, 0, body);
     const lines = wrapLines(text, maxW), cap = size * CAP, adv = cap * leading;
-    f = { size, lines, cap, adv, h: cap + (lines.length - 1) * adv };
+    f = { size, lines, cap, adv, h: cap + (lines.length - 1) * adv, body };
     if (lines.length <= maxLines && f.h <= maxH && lines.every((l) => ctx.measureText(l).width <= maxW)) return f;
     if (size === minSize) break;
   }
@@ -218,13 +239,13 @@ function fitText(text, maxW, maxH, maxSize, minSize, maxLines, leading = 1.2) {
 // `each(box, paint)` (videos only) lets the caller draw every line with its own entrance effect
 function textItem(f, color, role) {
   return { h: f.h, role, draw(x, y, each) {
-    setFont(f.size); ctx.fillStyle = color; ctx.textBaseline = "alphabetic";
+    setFont(f.size, 0, f.body); ctx.fillStyle = color; ctx.textBaseline = "alphabetic";
     f.lines.forEach((l, i) => {
       const base = y + f.cap + i * f.adv;
       if (!each) return ctx.fillText(l, x, base);
-      setFont(f.size);
+      setFont(f.size, 0, f.body);
       each({ x, top: base - f.cap, w: ctx.measureText(l).width, cap: f.cap, size: f.size, text: l }, (dx = 0, dy = 0, n = l.length) => {
-        setFont(f.size); ctx.fillStyle = color; ctx.textBaseline = "alphabetic";
+        setFont(f.size, 0, f.body); ctx.fillStyle = color; ctx.textBaseline = "alphabetic";
         ctx.fillText(l.slice(0, n), x + dx, base + dy);
         return ctx.measureText(l.slice(0, n)).width;
       });
@@ -526,6 +547,21 @@ const MOTION = {
       sticker: { s: outBack(st, 2.4), rot: (1 - outCubic(st)) * 50 + wave(t, 3.1, 2, 2.5) },
     };
   },
+  // An announcement: the notice drops in and swings on its tape, then the text appears and the "!" sticker pops
+  mededeling(t, L, w, h, u) {
+    const drop = outCubic(prog(t, 0.3, 0.7)), d = t - 0.85, st = prog(t, 2.3, 0.5), ping = beat(t, 3.6, 3, 0.5);
+    return {
+      mark: { clip: outExpo(prog(t, 0.05, 0.6)) },
+      tag: { k: prog(t, 0.4, 0.7) },
+      card: { show: t >= 0.3, dy: -(1 - drop) * h * 0.85, lift: 1 + (1 - drop) * 2.2, tape: outBack(prog(t, 0.95, 0.3), 2.2),
+              rot: (1 - drop) * -10 + (d > 0 ? 7 * Math.exp(-d * 2.3) * Math.sin(d * 6.2) : 0) + wave(t, 3.2, 1.1, 0.35) },
+      line: (role, i, n) => (role === "head" ? { kind: "rise", k: outExpo(prog(t, 1.2 + i * 0.12, 0.9)) }
+                                              : { kind: "fade", k: outCubic(prog(t, 1.7 + n * 0.1 + (i - n) * 0.09, 0.6)) }),
+      rule: (n) => outExpo(prog(t, 1.45 + n * 0.1, 0.6)),
+      sticker: { s: outBack(st, 2.4) * (ping === null ? 1 : 1 + 0.1 * Math.sin(ping * Math.PI)), rot: (1 - outCubic(st)) * -45 + wave(t, 2.9, 2.3, 4) },
+      bar: { mode: "wipe", k: outExpo(prog(t, 2.0, 0.8)), scroll: run(t, 2.9, 0.08 * w) },
+    };
+  },
 };
 
 // One line of text coming in: m = { kind, k (0..1), cursor }; paint(dx, dy, chars) draws it
@@ -552,6 +588,9 @@ function lineEffect(m, box, paint, accent) {
       ctx.save(); ctx.beginPath(); ctx.rect(bx - size, by - size, cut - bx + size, bh + 2 * size); ctx.clip(); paint(0, 0); ctx.restore();
       if (cut < bx + bw) { ctx.fillStyle = accent; ctx.fillRect(cut, by, bx + bw - cut, bh); }
     }
+  } else if (kind === "fade") {
+    ctx.globalAlpha *= clamp(k, 0, 1);
+    paint(0, (1 - k) * size * 0.5);
   } else if (kind === "type") {
     const n = Math.round(clamp(k, 0, 1) * box.text.length), tw = n > 0 ? paint(0, 0, n) : 0;
     if (m.cursor) { ctx.fillStyle = accent; ctx.fillRect(x + tw + size * 0.08, top - size * 0.05, Math.max(2, size * 0.1), cap + size * 0.1); }
@@ -572,11 +611,88 @@ function drawMark(mk, x, y, mw, mh, m) {
   ctx.restore();
 }
 
+// A strip of tape with torn ends; in videos k (0..1) slaps it on
+function drawTape(x, y, tw, tH, angle, k = 1) {
+  if (!(k > 0)) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rad(angle));
+  if (k < 1) { const s = lerp(1.5, 1, k); ctx.scale(s, s); ctx.globalAlpha *= Math.min(1, k * 2.5); }
+  const n = 8, z = tH / n;
+  ctx.beginPath(); ctx.moveTo(-tw / 2, -tH / 2); ctx.lineTo(tw / 2, -tH / 2);
+  for (let i = 1; i <= n; i++) ctx.lineTo(tw / 2 + (i % 2) * z * 0.8, -tH / 2 + i * z);
+  ctx.lineTo(-tw / 2, tH / 2);
+  for (let i = n - 1; i >= 0; i--) ctx.lineTo(-tw / 2 - (i % 2) * z * 0.8, -tH / 2 + i * z);
+  ctx.closePath();
+  ctx.shadowColor = "rgba(40,0,0,.2)"; ctx.shadowBlur = tH * 0.3; ctx.shadowOffsetY = tH * 0.05;
+  ctx.fillStyle = "rgba(255,253,246,.68)"; ctx.fill();
+  ctx.restore();
+}
+
+// The bar along the bottom; in videos it wipes or slides in and becomes a running ticker
+function placeBar(bar, text, th, M) {
+  if (!M) return drawBar(bar, text, th.bar, th.barText);
+  if (!(M.bar.k > 0)) return;
+  ctx.save();
+  if (M.bar.mode === "wipe") { ctx.beginPath(); ctx.rect(bar.x, bar.y, bar.w * M.bar.k, bar.h); ctx.clip(); }
+  else ctx.translate(0, (1 - M.bar.k) * (canvas.height - bar.y));
+  drawBar(bar, text, th.bar, th.barText, M.bar.scroll);
+  ctx.restore();
+}
+
+// Announcement without a product: a notice taped up on the wall, with a big headline, an optional
+// message and a "!" sticker on its corner. In videos it drops in and swings on its tape.
+function drawNotice({ w, h, u, pad, top, navH, mkW, land, story, th, M, angle, head, tag, text }) {
+  const C = brand.colors, paper = "#fbf8f2";
+  const tg = tagItem(tag, (land ? 4 : 3.4) * u, w - 2 * pad - mkW - 4 * u, th.tagBg, th.tagText);
+  tg.draw(w - pad - tg.w, top + (navH - tg.h) / 2, M ? M.tag.k : 1);
+  const base = story ? h * 0.86 : h, bar = { x: 0, y: base - 7.5 * u, w, h: 7.5 * u };
+  // The notice fills the space between the header and the bar; the headline keeps clear of the sticker
+  const aTop = top + navH + (land ? 5 : 6.5) * u, aH = bar.y - (land ? 4.5 : 6) * u - aTop;
+  const r = (story ? 9 : land ? 7 : 8.5) * u;
+  const cw = land ? Math.min(w - 2 * pad, w * 0.74) : w - 2 * pad - 2 * u, ip = (land ? 5.5 : 6.5) * u, iw = cw - 2 * ip;
+  const headF = fitText(head, iw - r * 0.9, aH * (text ? 0.5 : 0.8), (story ? 15 : land ? 12.5 : 13) * u, 4.5 * u, 4);
+  const gap = 3.4 * u, ruleH = 0.75 * u;
+  const bodyF = text ? fitText(text, iw, aH - 2 * ip - headF.h - 2 * gap - ruleH, (land ? 4.4 : 4.6) * u, 2.6 * u, 9, 1.85, true) : null;
+  const contentH = headF.h + (bodyF ? 2 * gap + ruleH + bodyF.h + bodyF.size * 0.25 : 0);
+  const ch = clamp(contentH + 2 * ip, aH * (story ? 0.52 : 0.62), aH), cx = w / 2, cy = aTop + aH / 2;
+  const c = M ? M.card : {};
+  if (!M || c.show) {
+    ctx.save(); ctx.globalAlpha = c.alpha ?? 1;
+    // It hangs from the tape at the top, so it turns around that point
+    ctx.translate(cx + (c.dx || 0), cy - ch / 2 + (c.dy || 0)); ctx.rotate(rad(angle + (c.rot || 0))); ctx.translate(0, ch / 2);
+    const lift = c.lift || 1;
+    ctx.shadowColor = "rgba(40,0,0,.32)"; ctx.shadowBlur = 5 * u * lift; ctx.shadowOffsetY = 1.7 * u * lift;
+    ctx.fillStyle = paper; ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+    ctx.shadowColor = "transparent";
+    const x = -cw / 2 + ip, n = headF.lines.length;
+    let y = -contentH / 2, lineNo = 0;
+    const each = M ? (box, paint) => lineEffect(M.line(lineNo < n ? "head" : "body", lineNo++, n), box, paint, C.primary) : undefined;
+    textItem(headF, C.primary, "head").draw(x, y, each);
+    if (bodyF) {
+      y += headF.h + gap;
+      ctx.fillStyle = C.primary; ctx.fillRect(x, y, iw * 0.14 * (M ? M.rule(n) : 1), ruleH);
+      textItem(bodyF, C.dark, "body").draw(x, y + ruleH + gap, each);
+    }
+    drawTape(0, -ch / 2, Math.min(cw * 0.3, 24 * u), 5.2 * u, -3, M ? c.tape : 1);
+    // "!" sticker with a paper-white edge, on the corner
+    const st = M ? M.sticker : null;
+    if (!st || st.s > 0) {
+      ctx.save(); ctx.translate(cw / 2 - r * 0.55, -ch / 2 + r * 0.3);
+      if (st) { ctx.scale(st.s, st.s); ctx.rotate(rad(st.rot || 0)); }
+      ctx.shadowColor = "rgba(40,0,0,.3)"; ctx.shadowBlur = r * 0.22; ctx.shadowOffsetY = r * 0.05;
+      ctx.fillStyle = paper; ctx.beginPath(); ctx.arc(0, 0, r * 1.1, 0, Math.PI * 2); ctx.fill();
+      drawSticker(0, 0, r, 10, C.primary, C.cream, [{ text: "!", rel: 1.05 }], false);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  placeBar(bar, brand.website.toUpperCase(), th, M);
+}
+
 // ---------- the post ----------
 
 function draw() {
-  const p = current(); if (!p) return;
-  const key = val("template"), T = TEMPLATES[key], th = theme(T.theme);
+  const key = val("template"), T = TEMPLATES[key], th = theme(T.theme), p = current();
+  if (!p && !T.notice) return;
   const { w, h } = PLATFORMS[val("platform")];
   canvas.width = w; canvas.height = h;
   const size = `${PLATFORMS[val("platform")].label} · ${w} × ${h} px`;
@@ -586,9 +702,9 @@ function draw() {
   const kind = w / h > 1.25 ? "landscape" : h / w > 1.5 ? "story" : "portrait";
   const land = kind === "landscape", story = kind === "story";
   const statement = key === "statement", sale = key === "sale", showPrice = $("showPrice").checked;
-  const head = ($("headline").value.trim() || p.name).replace(/\s*\n\s*/g, "|").toUpperCase();
+  const head = ($("headline").value.trim() || (T.notice ? notice().head || "Mededeling" : p.name)).replace(/\s*\n\s*/g, "|").toUpperCase();
   const sub = ($("subline").value.trim() || T.sub(p)).toUpperCase();
-  const img = uploaded || photo, info = img ? analyze(img) : null;
+  const img = T.notice ? null : uploaded || photo, info = img ? analyze(img) : null;
   const opts = { zoom: Number($("zoom").value) / 100, whole: $("fit").checked };
 
   // Background with a halftone corner and a little print grain
@@ -604,6 +720,15 @@ function draw() {
   // Wordmark, like the site header
   const navH = (land ? 4.4 : 3.6) * u, mk = mark(th.mark), mkW = (navH * mk.width) / mk.height;
   drawMark(mk, pad, top, mkW, navH, M?.mark);
+
+  // Announcement: no product, its own layout
+  if (T.notice) {
+    const text = $("message").value.trim().replace(/\s*\n\s*/g, "|");
+    drawNotice({ w, h, u, pad, top, navH, mkW, land, story, th, M, angle: T.angle, head, tag: sub, text });
+    if (M?.shake) ctx.restore();
+    ctx.letterSpacing = "0px";
+    return;
+  }
 
   // Call-to-action bar, like the cream bars on the site: in the text column (landscape)
   // or as a full-width strip along the bottom (portrait, story)
@@ -715,16 +840,7 @@ function draw() {
   }
 
   if (M?.shake) ctx.restore(); // the full-width bar doesn't shake
-  if (bar) {
-    if (!M) drawBar(bar, CTA, th.bar, th.barText);
-    else if (M.bar.k > 0) {
-      ctx.save();
-      if (M.bar.mode === "wipe") { ctx.beginPath(); ctx.rect(bar.x, bar.y, bar.w * M.bar.k, bar.h); ctx.clip(); }
-      else ctx.translate(0, (1 - M.bar.k) * (h - bar.y));
-      drawBar(bar, CTA, th.bar, th.barText, M.bar.scroll);
-      ctx.restore();
-    }
-  }
+  if (bar) placeBar(bar, CTA, th, M);
   ctx.letterSpacing = "0px";
 }
 
@@ -745,14 +861,46 @@ function redraw() {
 
 function refresh() {
   const p = current(), t = TEMPLATES[val("template")];
-  $("headline").placeholder = p.name.toUpperCase();
+  document.body.classList.toggle("notice", !!t.notice); // hides the product settings
+  $("headline").placeholder = (t.notice ? notice().head || "Mededeling" : p.name).toUpperCase();
   $("subline").placeholder = t.sub(p).toUpperCase();
-  $("caption").value = buildCaption(); updateCount(); redraw();
+  $("caption").value = buildCaption(); captionEdited = false; updateCount(); redraw();
   // Video only for story formats, up to the platform's maximum length
   const max = PLATFORMS[val("platform")].video;
   $("video").hidden = $("vlenField").hidden = !max;
   document.body.classList.toggle("video", !!max);
   if (max) { $("vlen").max = max; setLen(Math.min(Number($("vlen").value), max)); }
+}
+
+// Announcements: the caption follows what you type, until you change the caption yourself
+let captionEdited = false;
+function syncCaption() {
+  if (!TEMPLATES[val("template")].notice || captionEdited) return;
+  $("caption").value = buildCaption(); updateCount();
+}
+
+// Fill in the chosen ready-made announcement (the label field stays empty and shows its label)
+let draft = null; // announcement text, kept while you look at other templates
+function applyNotice() {
+  const n = notice();
+  $("headline").value = n.head; $("message").value = n.text; $("subline").value = "";
+  draft = null;
+}
+
+// Product templates start with empty text fields; the announcement keeps its own text. Fields above the
+// template buttons appear or disappear, so the page scrolls along to keep the button under your finger.
+function switchTemplate(input) {
+  const chip = input.closest(".chip"), y0 = chip.getBoundingClientRect().top;
+  const was = document.body.classList.contains("notice"), now = !!TEMPLATES[val("template")].notice;
+  if (now && !was) {
+    if (draft) { $("headline").value = draft.head; $("subline").value = draft.sub; $("message").value = draft.text; }
+    else applyNotice();
+  } else {
+    if (was) draft = { head: $("headline").value, sub: $("subline").value, text: $("message").value };
+    $("headline").value = ""; $("subline").value = "";
+  }
+  refresh();
+  scrollBy(0, chip.getBoundingClientRect().top - y0);
 }
 
 function setLen(v) {
@@ -827,7 +975,7 @@ function chips(box, name, items, checked) {
 
 // ---------- download / share ----------
 
-const fileName = () => `derodelap-${current().id}-${val("template")}-${val("platform")}.png`;
+const fileName = () => `derodelap-${TEMPLATES[val("template")].notice ? val("notice") : current().id}-${val("template")}-${val("platform")}.png`;
 const canvasBlob = () => new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("PNG maken lukte niet"))), "image/png"));
 // Always the still image, also while an animation plays (toBlob copies the canvas straight away)
 function toBlob() {
@@ -1091,22 +1239,25 @@ async function init() {
     } catch { console.warn(`${brand.font} kon niet geladen worden; ${fallback} wordt gebruikt`); }
   }
   F = `"${brand.font}", "${fallback}"`;
-  await Promise.all([document.fonts.load(`40px "${fallback}"`), buildWordmark()]);
+  BODY = `"${brand.bodyFont || "Rubik"}", system-ui, sans-serif`;
+  await Promise.all([document.fonts.load(`40px "${fallback}"`), document.fonts.load(`500 40px ${BODY}`).catch(() => {}), buildWordmark()]);
   ctx.font = `100px ${F}`;
   CAP = ctx.measureText("H").actualBoundingBoxAscent / 100 || CAP;
 
   chips($("platforms"), "platform", PLATFORMS, "instagram");
   chips($("templates"), "template", TEMPLATES, "spotlight");
+  chips($("notices"), "notice", NOTICES, "offline");
   buildProductList();
 
   $("search").oninput = filterProducts;
   $("search").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } }; // closes the phone keyboard
   $("platforms").onchange = refresh;
-  $("templates").onchange = () => { $("headline").value = ""; $("subline").value = ""; refresh(); };
-  for (const id of ["headline", "subline"]) $(id).oninput = redraw;
+  $("templates").onchange = (e) => switchTemplate(e.target);
+  $("notices").onchange = () => { applyNotice(); refresh(); };
+  for (const id of ["headline", "subline", "message"]) $(id).oninput = () => { redraw(); syncCaption(); };
   for (const id of ["fit", "showPrice"]) $(id).onchange = redraw;
   $("zoom").oninput = () => { setZoom($("zoom").value); redraw(); };
-  $("caption").oninput = updateCount;
+  $("caption").oninput = () => { captionEdited = true; updateCount(); };
   $("upload").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
     uploaded = await loadImage(URL.createObjectURL(f)); redraw();

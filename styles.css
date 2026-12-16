@@ -27,6 +27,8 @@ main { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr)
 body.video #size::after { content: " · klik om de animatie af te spelen"; }
 @media (hover: none) { body.video #size::after { content: " · tik om af te spelen"; } }
 .actions { display: flex; gap: 10px; justify-content: center; }
+/* Mededeling (announcement) has no product: product settings are hidden, its own fields shown */
+body.notice .for-product, body:not(.notice) .for-notice { display: none; }
 
 /* Full-screen view of the post */
 #viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; background: transparent; cursor: zoom-out; touch-action: none;

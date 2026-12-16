@@ -29,7 +29,7 @@
   </section>
 
   <section class="controls" id="controls">
-    <div class="field">
+    <div class="field for-product">
       <label for="search">Product</label>
       <input id="search" type="search" placeholder="Zoek op naam of categorie…" autocomplete="off" enterkeyhint="search">
       <div id="productList" class="plist" role="radiogroup" aria-label="Product"></div>
@@ -37,13 +37,15 @@
     </div>
     <fieldset class="field"><legend>Platform</legend><div class="chips" id="platforms"></div></fieldset>
     <fieldset class="field"><legend>Template</legend><div class="chips" id="templates"></div></fieldset>
-    <label class="field">Kop <textarea id="headline" rows="2"></textarea><small>Leeg = productnaam. Enter (of |) = nieuwe regel.</small></label>
+    <fieldset class="field for-notice"><legend>Soort mededeling</legend><div class="chips" id="notices"></div></fieldset>
+    <label class="field">Kop <textarea id="headline" rows="2"></textarea><small><span class="for-product">Leeg = productnaam. </span>Enter (of |) = nieuwe regel.</small></label>
+    <label class="field for-notice">Tekst <textarea id="message" rows="4" placeholder="Je bericht (mag ook leeg blijven)"></textarea></label>
     <label class="field">Label / subkop <input id="subline" autocomplete="off"></label>
-    <label class="check"><input id="showPrice" type="checkbox" checked> Prijs tonen</label>
-    <label class="field">Zoom foto <span class="range"><input id="zoom" type="range" min="50" max="200" value="100"><output id="zoomOut" for="zoom">100%</output></span></label>
-    <label class="check"><input id="fit" type="checkbox"> Hele foto tonen (niet bijsnijden)</label>
+    <label class="check for-product"><input id="showPrice" type="checkbox" checked> Prijs tonen</label>
+    <label class="field for-product">Zoom foto <span class="range"><input id="zoom" type="range" min="50" max="200" value="100"><output id="zoomOut" for="zoom">100%</output></span></label>
+    <label class="check for-product"><input id="fit" type="checkbox"> Hele foto tonen (niet bijsnijden)</label>
     <label class="field" id="vlenField" hidden>Videolengte <span class="range"><input id="vlen" type="range" min="3" max="60" step="1" value="8"><output id="vlenOut" for="vlen">8 s</output></span><small>Elke template heeft een eigen animatie: open het voorbeeld om hem af te spelen.</small></label>
-    <label class="field">Eigen foto (optioneel) <input id="upload" type="file" accept="image/*"></label>
+    <label class="field for-product">Eigen foto (optioneel) <input id="upload" type="file" accept="image/*"></label>
     <label class="field">Bijschrift <textarea id="caption" rows="8"></textarea></label>
     <div class="caption-bar">
       <span class="count" id="count"></span>
