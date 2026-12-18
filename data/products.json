@@ -1,5 +1,22 @@
 [
   {
+    "id": 96597,
+    "name": "Gaddafi &#8211; &#8220;The Green Book&#8221;",
+    "url": "https://derodelap.nl/product/gaddafi-the-green-book/",
+    "price": 13,
+    "regularPrice": 13,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "&nbsp;\n\n&nbsp;",
+    "categories": [
+      "Boeken en magazines",
+      "Nieuw in de winkel"
+    ],
+    "image": "data/images/96597.jpg",
+    "thumb": "data/thumbs/96597.jpg",
+    "inStock": true
+  },
+  {
     "id": 96431,
     "name": "Jacobin magazine nr. 00 Een wereld te winnen!",
     "url": "https://derodelap.nl/product/jacobin-magazine-nr-01-een-wereld-te-winnen/",
@@ -117,23 +134,6 @@
     "image": "data/images/96032.jpg",
     "thumb": "data/thumbs/96032.jpg",
     "inStock": true
-  },
-  {
-    "id": 96029,
-    "name": "Antieke Cubaanse patria o muerte pin",
-    "url": "https://derodelap.nl/product/antieke-cubaanse-patria-o-muerte-pin/",
-    "price": 12,
-    "regularPrice": 12,
-    "onSale": false,
-    "currency": "€",
-    "shortDescription": "",
-    "categories": [
-      "Antiek",
-      "antieke pins"
-    ],
-    "image": "data/images/96029.jpg",
-    "thumb": "data/thumbs/96029.jpg",
-    "inStock": false
   },
   {
     "id": 96000,
@@ -516,60 +516,6 @@
     "inStock": true
   },
   {
-    "id": 93299,
-    "name": "Selected Works of José Carlos Mariátegui",
-    "url": "https://derodelap.nl/product/selected-works-mariategui/",
-    "price": 14,
-    "regularPrice": 14,
-    "onSale": false,
-    "currency": "€",
-    "shortDescription": "​The Selected Works represents an exciting resurgence of Mariátegui’s work in contemporary communist organizing and scholarship, given its specific focus on the necessary conditions for the liberation of the Indigenous peoples of the Americas. Introduced and curated by Christian Noakes, the Selected Works is a powerful collection and new translation of some of Mariátegui’s most poignant writings and speeches from his short—but brilliant—life.",
-    "categories": [
-      "Boeken en magazines",
-      "Iskra Books",
-      "Nieuw in de winkel"
-    ],
-    "image": "data/images/93299.jpg",
-    "thumb": "data/thumbs/93299.jpg",
-    "inStock": false
-  },
-  {
-    "id": 93297,
-    "name": "The Long Transition Towards Socialism and the End of Capitalism — Torkil Lauesen",
-    "url": "https://derodelap.nl/product/the-long-transition-towards-socialism/",
-    "price": 21,
-    "regularPrice": 21,
-    "onSale": false,
-    "currency": "€",
-    "shortDescription": "The Long Transition… lays bare the global contradictions of capitalism and delivers a strategic blueprint for building a socialist world rooted in historical lessons and urgent contemporary realities..\nThe Long Transition Towards Socialism and the End of Capitalism is an essential work from renowned revolutionary Torkil Lauesen, whose decades of activism and scholarship have made him a leading voice in global anti-imperialist movements. Drawing on his deep involvement in revolutionary struggles, Lauesen offers a comprehensive analysis of socialism&#8217;s long, unfolding transition. By examining pivotal moments—from the 1848 revolutions to China&#8217;s market reforms—Lauesen reframes these struggles not as isolated failures but as integral steps in the global shift away from the capitalist world-system. For those committed to socialist theory and anti-imperialism, The Long Transition provides essential insights into how the decline of capitalism and the rise of a global counter-hegemonies offer new opportunities for socialist transformation.",
-    "categories": [
-      "Boeken en magazines",
-      "Iskra Books",
-      "Nieuw in de winkel"
-    ],
-    "image": "data/images/93297.jpg",
-    "thumb": "data/thumbs/93297.jpg",
-    "inStock": false
-  },
-  {
-    "id": 93295,
-    "name": "Art and the Working Class — Alexander Bogdanov",
-    "url": "https://derodelap.nl/product/art-and-the-working-class/",
-    "price": 13,
-    "regularPrice": 13,
-    "onSale": false,
-    "currency": "€",
-    "shortDescription": "Appearing for the first time in the English Language, Art and the Working Class is the classic work of Alexander Bogdanov, a revolutionary polymath and co-founder, with Vladimir Lenin, of the Bolshevik faction of the Russian Social Democratic Labor Party. Bogdanov was a strong proponent of the arts, co-founding the Proletarian Culture (Proletkult) organization to provide political and artistic education to workers.​ In this book, Bogdanov discusses the origins of art, its class characteristics, and how it might be created within a revolutionary socialist context.",
-    "categories": [
-      "Boeken en magazines",
-      "Iskra Books",
-      "Nieuw in de winkel"
-    ],
-    "image": "data/images/93295.jpg",
-    "thumb": "data/thumbs/93295.jpg",
-    "inStock": false
-  },
-  {
     "id": 93291,
     "name": "For a Few Canards More — Aymeric Monville",
     "url": "https://derodelap.nl/product/for-a-few-canards-more/",
@@ -909,22 +855,6 @@
     "image": "data/images/1527.jpg",
     "thumb": "data/thumbs/1527.jpg",
     "inStock": true
-  },
-  {
-    "id": 1525,
-    "name": "Jacobin magazine nr. 01 Zorgen",
-    "url": "https://derodelap.nl/product/jacobin-magazine-1-zorgen/",
-    "price": 12.5,
-    "regularPrice": 12.5,
-    "onSale": false,
-    "currency": "€",
-    "shortDescription": "Jacobin Nr. 01 met als thema ‘Zorgen’.\nLet op: dit nummer is uitverkocht. Abonnees en digitaal abonnees kunnen dit en alle overige edities op jacobin.nl/magazines-digitaal downloaden.\nMet bijdragen van Seth Ackerman, Rosanne K., Helmer Stoel en Jouke Huijzer, Leigh Phillips, Arthur Eaton, Anis Germai, Lieks Hettinga, Tosca Peschier, Mats Haverkort, Anna-Verena Nosthoff met Felix Maschewski en Nick Couldry, Tina Hoenderdos, Jan-Willem Anker, Alex de Jong,  Bart van Holsteijn, Jan van Tienen, Lars Meijer, Esmée van den Wildenberg, Rodante van der Waal, Niloufar Nematollahi, Anne-lin Machielsen met Raki Ap en Julia Jouwe, Tyler Antonio Lynch. Interviews met Suzanne Roes en Jimmy Dijk.",
-    "categories": [
-      "Boeken en magazines"
-    ],
-    "image": "data/images/1525.jpg",
-    "thumb": "data/thumbs/1525.jpg",
-    "inStock": false
   },
   {
     "id": 1453,
@@ -1364,7 +1294,7 @@
     ],
     "image": "data/images/1979.jpg",
     "thumb": "data/thumbs/1979.jpg",
-    "inStock": true
+    "inStock": false
   },
   {
     "id": 1978,
@@ -1669,22 +1599,6 @@
     "image": "data/images/1890.jpg",
     "thumb": "data/thumbs/1890.jpg",
     "inStock": true
-  },
-  {
-    "id": 1889,
-    "name": "Sovjet erecertificaat sport",
-    "url": "https://derodelap.nl/product/sovjet-erecertificaat-sport/",
-    "price": 15,
-    "regularPrice": 15,
-    "onSale": false,
-    "currency": "€",
-    "shortDescription": "Dit blanco erecertificaat was bedoeld als prijs voor de winnaar van een sportwedstrijd. Het werd uitgereikt door de gemeenteraad van Chișinău van de All-Union Volunteer Fitness and Sports Society of Labor Unions, USSR, Moldavische SSR. Een geweldig cadeau voor iedereen die aan sport doet!",
-    "categories": [
-      "Antiek"
-    ],
-    "image": "data/images/1889.jpg",
-    "thumb": "data/thumbs/1889.jpg",
-    "inStock": false
   },
   {
     "id": 1888,
@@ -3290,22 +3204,6 @@
     "inStock": true
   },
   {
-    "id": 1476,
-    "name": "Hamer en sikkel sleutelhanger metaal",
-    "url": "https://derodelap.nl/product/hamer-en-sikkel-sleutelhanger-metaal/",
-    "price": 3.5,
-    "regularPrice": 3.5,
-    "onSale": false,
-    "currency": "€",
-    "shortDescription": "",
-    "categories": [
-      "Overig"
-    ],
-    "image": "data/images/1476.jpg",
-    "thumb": "data/thumbs/1476.jpg",
-    "inStock": false
-  },
-  {
     "id": 1475,
     "name": "Hamer en sikkel oorbellen metaal",
     "url": "https://derodelap.nl/product/hamer-en-sikkel-oorbellen-metaal/",
@@ -4639,23 +4537,6 @@
     "inStock": true
   },
   {
-    "id": 1074,
-    "name": "Guillotine oorbellen (metaal)",
-    "url": "https://derodelap.nl/product/guillotine-oorbellen-metaal/",
-    "price": 7.5,
-    "regularPrice": 12.5,
-    "onSale": true,
-    "currency": "€",
-    "shortDescription": "De guillotine is vooral bekend vanwege het gebruik ervan tijdens de Franse Revolutie, waar de aanhangers van de revolutie hem vierden als de wreker van het volk. Perfect sieraard dus voor de Dag van de Republiek.\nDeze oorbellen zijn geproduceerd van metaal met een rode druppel van kunststof eronder.\nDe haakjes zijn van hypoallergeen RVS gemaakt. De  oorbellen wegen ongeveer 7 gram per stuk en bij een bestelling zitten twee oorbellen.\n&nbsp;",
-    "categories": [
-      "Overig",
-      "Sieraden"
-    ],
-    "image": "data/images/1074.jpg",
-    "thumb": "data/thumbs/1074.jpg",
-    "inStock": true
-  },
-  {
     "id": 1072,
     "name": "Guillotine oorbel losse hanger (geen set en geen haakje)",
     "url": "https://derodelap.nl/product/guillotine-oorbel-losse-hanger-geen-set-en-geen-haakje/",
@@ -4672,23 +4553,6 @@
     "image": "data/images/1072.jpg",
     "thumb": "data/thumbs/1072.jpg",
     "inStock": true
-  },
-  {
-    "id": 1071,
-    "name": "Grondbeginselen der communistische productie en distributie",
-    "url": "https://derodelap.nl/product/grondbeginselen-der-communistische-productie-en-distributie/",
-    "price": 20,
-    "regularPrice": 20,
-    "onSale": false,
-    "currency": "€",
-    "shortDescription": "In Grondbeginselen der communistische productie en distributie (1930) zet de Groep Internationale Communisten (GIC) de organisatie, productie en reproductie van het arbeidsproces onder het communisme uiteen. Hierbij hebben zij lessen getrokken uit de fouten die in de Sovjet-Unie zijn gemaakt en werken zij in detail uit op welke manier de maatschappij zich economisch kan ontwikkelen als gevolg van de klassenstrijd.\nDeze versie is een volledig door Proletaris gemoderniseerde en herziene editie van de laatste druk uit 1950.\nSpecificaties:\nISBN 978 90 83 110 547\n255 pagina’s",
-    "categories": [
-      "Boeken en magazines",
-      "Uitgeverij Proletaris"
-    ],
-    "image": "data/images/1071.jpg",
-    "thumb": "data/thumbs/1071.jpg",
-    "inStock": false
   },
   {
     "id": 1070,
