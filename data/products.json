@@ -1,5 +1,119 @@
 [
   {
+    "id": 96625,
+    "name": "DDR medaille &#8220;7 leistungen&#8221;",
+    "url": "https://derodelap.nl/product/ddr-medaille-7-leistungen/",
+    "price": 10,
+    "regularPrice": 10,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Antiek",
+      "antieke pins",
+      "Buttons en pins",
+      "Nieuw in de winkel"
+    ],
+    "image": "data/images/96625.jpg",
+    "thumb": "data/thumbs/96625.jpg",
+    "inStock": true
+  },
+  {
+    "id": 96623,
+    "name": "DDR medaille &#8220;diamand vorm&#8221;",
+    "url": "https://derodelap.nl/product/ddr-medaille-diamand-vorm/",
+    "price": 7.5,
+    "regularPrice": 7.5,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Antiek",
+      "antieke pins",
+      "Buttons en pins",
+      "Nieuw in de winkel"
+    ],
+    "image": "data/images/96623.jpg",
+    "thumb": "data/thumbs/96623.jpg",
+    "inStock": true
+  },
+  {
+    "id": 96622,
+    "name": "DDR medaille &#8220;ehrennadel&#8221;",
+    "url": "https://derodelap.nl/product/ddr-medaille-ehrennadel/",
+    "price": 10,
+    "regularPrice": 10,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Antiek",
+      "antieke pins",
+      "Buttons en pins",
+      "Nieuw in de winkel"
+    ],
+    "image": "data/images/96622.jpg",
+    "thumb": "data/thumbs/96622.jpg",
+    "inStock": true
+  },
+  {
+    "id": 96620,
+    "name": "DDR medaille &#8220;DDR vlag&#8221;",
+    "url": "https://derodelap.nl/product/ddr-medaille-ddr-vlag/",
+    "price": 7.5,
+    "regularPrice": 7.5,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Antiek",
+      "antieke pins",
+      "Buttons en pins",
+      "Nieuw in de winkel"
+    ],
+    "image": "data/images/96620.jpg",
+    "thumb": "data/thumbs/96620.jpg",
+    "inStock": true
+  },
+  {
+    "id": 96618,
+    "name": "DDR medaille &#8220;dubbele vlag&#8221;",
+    "url": "https://derodelap.nl/product/ddr-medaille-dubbele-vlag/",
+    "price": 7.5,
+    "regularPrice": 7.5,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Antiek",
+      "antieke pins",
+      "Buttons en pins",
+      "Nieuw in de winkel"
+    ],
+    "image": "data/images/96618.jpg",
+    "thumb": "data/thumbs/96618.jpg",
+    "inStock": true
+  },
+  {
+    "id": 96617,
+    "name": "DDR medaille &#8220;socialistisch arbeiten, lernen und leben&#8221;",
+    "url": "https://derodelap.nl/product/ddr-medaille-socialistisch-arbeiten-lernen-und-leben/",
+    "price": 7.5,
+    "regularPrice": 7.5,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Antiek",
+      "antieke pins",
+      "Buttons en pins",
+      "Nieuw in de winkel"
+    ],
+    "image": "data/images/96617.jpg",
+    "thumb": "data/thumbs/96617.jpg",
+    "inStock": true
+  },
+  {
     "id": 96597,
     "name": "Gaddafi &#8211; &#8220;The Green Book&#8221;",
     "url": "https://derodelap.nl/product/gaddafi-the-green-book/",
@@ -721,7 +835,7 @@
     ],
     "image": "data/images/3300.jpg",
     "thumb": "data/thumbs/3300.jpg",
-    "inStock": true
+    "inStock": false
   },
   {
     "id": 1997,
