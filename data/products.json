@@ -1,5 +1,22 @@
 [
   {
+    "id": 96725,
+    "name": "Metalen rode ster 15cm (voor aan de muur)",
+    "url": "https://derodelap.nl/product/metalen-rode-ster-15cm-voor-aan-de-muur/",
+    "price": 25,
+    "regularPrice": 25,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Nieuw in de winkel",
+      "Overig"
+    ],
+    "image": "data/images/96725.jpg",
+    "thumb": "data/thumbs/96725.jpg",
+    "inStock": true
+  },
+  {
     "id": 96625,
     "name": "DDR medaille &#8220;7 leistungen&#8221;",
     "url": "https://derodelap.nl/product/ddr-medaille-7-leistungen/",
@@ -1019,6 +1036,22 @@
     ],
     "image": "data/images/1333.jpg",
     "thumb": "data/thumbs/1333.jpg",
+    "inStock": true
+  },
+  {
+    "id": 1282,
+    "name": "Antimilitarisme sticker “Met de wodg kijkt defensie altijd mee”",
+    "url": "https://derodelap.nl/product/wodgsticker/",
+    "price": 0.01,
+    "regularPrice": 0.01,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Stickers"
+    ],
+    "image": "data/images/1282.jpg",
+    "thumb": "data/thumbs/1282.jpg",
     "inStock": true
   },
   {
