@@ -1,5 +1,22 @@
 [
   {
+    "id": 96771,
+    "name": "Weber, Isabella &#8211; Anti-Fascistische Economie",
+    "url": "https://derodelap.nl/product/weber-isabella-anti-fascistische-economie/",
+    "price": 26.99,
+    "regularPrice": 26.99,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Boeken en magazines",
+      "Nieuw in de winkel"
+    ],
+    "image": "data/images/96771.png",
+    "thumb": "data/thumbs/96771.png",
+    "inStock": true
+  },
+  {
     "id": 96725,
     "name": "Metalen rode ster 15cm (voor aan de muur)",
     "url": "https://derodelap.nl/product/metalen-rode-ster-15cm-voor-aan-de-muur/",
@@ -317,7 +334,7 @@
   },
   {
     "id": 95287,
-    "name": "Edward Said &#8211; The Question of Palestine",
+    "name": "Said, Edward  &#8211; The Question of Palestine",
     "url": "https://derodelap.nl/product/edward-said-the-question-of-palestine/",
     "price": 22.99,
     "regularPrice": 22.99,
@@ -334,7 +351,7 @@
   },
   {
     "id": 95285,
-    "name": "Socialist hotels &#8211; Stephen Sorrell",
+    "name": "Amabili, Elena &#8211; Socialist hotels",
     "url": "https://derodelap.nl/product/socialist-hotels-stephen-sorrell/",
     "price": 37.99,
     "regularPrice": 37.99,
@@ -351,7 +368,7 @@
   },
   {
     "id": 94880,
-    "name": "De leer van Karl Marx &#8211; Lenin",
+    "name": "Lenin &#8211; De leer van Karl Marx",
     "url": "https://derodelap.nl/product/de-leer-van-karl-marx/",
     "price": 12.5,
     "regularPrice": 12.5,
@@ -404,7 +421,7 @@
   },
   {
     "id": 94514,
-    "name": "Historisch materialisme, voor arbeiders verklaard &#8211; Herman Gorter",
+    "name": "Gorter, Herman &#8211; Historisch materialisme, voor arbeiders verklaard",
     "url": "https://derodelap.nl/product/historisch-materialisme-voor-arbeiders-verklaard/",
     "price": 15,
     "regularPrice": 15,
@@ -421,7 +438,7 @@
   },
   {
     "id": 94463,
-    "name": "Lenin: ‘Wat te doen?’",
+    "name": "Lenin &#8211; ‘Wat te doen?’",
     "url": "https://derodelap.nl/product/lenin-wat-te-doen/",
     "price": 18,
     "regularPrice": 18,
@@ -597,22 +614,6 @@
     "inStock": true
   },
   {
-    "id": 94113,
-    "name": "Jacobin t-shirt",
-    "url": "https://derodelap.nl/product/jacobin-t-shirt/",
-    "price": 22.5,
-    "regularPrice": 22.5,
-    "onSale": false,
-    "currency": "€",
-    "shortDescription": "Met een ontwerp van Remeike Forbes.\nLet op: de t-shirts vallen iets kleiner uit. Controleer de bijbehorende maattabel.",
-    "categories": [
-      "Kleding"
-    ],
-    "image": "data/images/94113.jpg",
-    "thumb": "data/thumbs/94113.jpg",
-    "inStock": true
-  },
-  {
     "id": 93729,
     "name": "De Rode Lijn voorbij poster (a3 gratis)",
     "url": "https://derodelap.nl/product/de-rode-lijn-voorbij-poster-a3-gratis/",
@@ -631,7 +632,7 @@
   },
   {
     "id": 93725,
-    "name": "Intermezzo &#8211; Sally Rooney (engels)",
+    "name": "Rooney, Sally- Intermezzo  (engels)",
     "url": "https://derodelap.nl/product/intermezzo-sally-rooney/",
     "price": 14.99,
     "regularPrice": 14.99,
@@ -648,7 +649,7 @@
   },
   {
     "id": 93291,
-    "name": "For a Few Canards More — Aymeric Monville",
+    "name": "Monville, Aymeric &#8211; For a Few Canards More",
     "url": "https://derodelap.nl/product/for-a-few-canards-more/",
     "price": 11,
     "regularPrice": 11,
@@ -666,7 +667,7 @@
   },
   {
     "id": 93288,
-    "name": "The Sword and The Neck: Reading the al-Aqsa Flood — Yanis Iqbal",
+    "name": "Iqbal, Yanis  &#8211; The Sword and The Neck: Reading the al-Aqsa Flood",
     "url": "https://derodelap.nl/product/the-sword-and-the-neck/",
     "price": 13,
     "regularPrice": 13,
@@ -684,7 +685,7 @@
   },
   {
     "id": 93286,
-    "name": "My Voice Cannot be Bombed — Yahya Al Hamarna",
+    "name": "Al Hamarna, Yahya -My Voice Cannot be Bombed —",
     "url": "https://derodelap.nl/product/my-voice-cannot-be-bombed/",
     "price": 11,
     "regularPrice": 11,
@@ -702,7 +703,7 @@
   },
   {
     "id": 93284,
-    "name": "The Lost &#38; Early Writings of James Connolly, 1889-1898",
+    "name": "Connolly &#8211; The Lost &#38; Early Writings of James Connolly, 1889-1898",
     "url": "https://derodelap.nl/product/writings-of-james-connolly/",
     "price": 23.5,
     "regularPrice": 23.5,
@@ -720,7 +721,7 @@
   },
   {
     "id": 93280,
-    "name": "Witte onschuld &#8211; Gloria Wekker",
+    "name": "Wekker, Gloria &#8211; Witte onschuld",
     "url": "https://derodelap.nl/product/witte-onschuld/",
     "price": 25.99,
     "regularPrice": 25.99,
@@ -737,7 +738,7 @@
   },
   {
     "id": 93278,
-    "name": "De schaamte voorbij: een persoonlijke geschiedenis &#8211; Anja Meulenbelt",
+    "name": "Meulenbelt, Anja &#8211; De schaamte voorbij: een persoonlijke geschiedenis",
     "url": "https://derodelap.nl/product/de-schaamte-voorbij-meulenbelt/",
     "price": 22.99,
     "regularPrice": 22.99,
@@ -754,7 +755,7 @@
   },
   {
     "id": 93276,
-    "name": "De vrouw als zondebok &#8211; Silvia Federici",
+    "name": "Federici, Silvia &#8211; De vrouw als zondebok",
     "url": "https://derodelap.nl/product/de-vrouw-als-zondebok-federici/",
     "price": 19.9,
     "regularPrice": 19.9,
@@ -771,7 +772,7 @@
   },
   {
     "id": 93274,
-    "name": "Een kamer voor jezelf &#8211; Virginia Woolf",
+    "name": "Woolf, Virginia &#8211; Een kamer voor jezelf",
     "url": "https://derodelap.nl/product/een-kamer-voor-jezelf/",
     "price": 15.45,
     "regularPrice": 15.45,
@@ -788,7 +789,7 @@
   },
   {
     "id": 93272,
-    "name": "Wij slaven van Suriname &#8211; Anton de Kom",
+    "name": "Kom, Anton de &#8211; Wij slaven van Suriname",
     "url": "https://derodelap.nl/product/wij-slaven-van-suriname/",
     "price": 17.95,
     "regularPrice": 17.95,
@@ -805,7 +806,7 @@
   },
   {
     "id": 93270,
-    "name": "Op een dag zal iedereen hier altijd tegen zijn geweest &#8211; Omar El Akkad",
+    "name": "El Akkad, Omar &#8211; Op een dag zal iedereen hier altijd tegen zijn geweest",
     "url": "https://derodelap.nl/product/op-een-dag-zal-iedereen-hier-altijd-tegen-zijn-geweest/",
     "price": 22.99,
     "regularPrice": 22.99,
@@ -822,7 +823,7 @@
   },
   {
     "id": 93268,
-    "name": "De honderdjarige oorlog tegen Palestina &#8211; Rashid Khalidi",
+    "name": "Khalidi, Rashid &#8211; De honderdjarige oorlog tegen Palestina",
     "url": "https://derodelap.nl/product/de-honderdjarige-oorlog-tegen-palestina/",
     "price": 29.99,
     "regularPrice": 29.99,
@@ -856,7 +857,7 @@
   },
   {
     "id": 1997,
-    "name": "Citaten van voorzitter Mao Zedong (het rode boekje)",
+    "name": "Mao &#8211; Citaten van voorzitter Mao Zedong (het rode boekje)",
     "url": "https://derodelap.nl/product/citaten-van-voorzitter-mao-zedong-het-rode-boekje/",
     "price": 10,
     "regularPrice": 10,
@@ -903,7 +904,7 @@
     ],
     "image": "data/images/1763.jpg",
     "thumb": "data/thumbs/1763.jpg",
-    "inStock": false
+    "inStock": true
   },
   {
     "id": 1674,
@@ -971,7 +972,7 @@
   },
   {
     "id": 1527,
-    "name": "Karl Marx &#8211; Loonarbeid &amp; kapitaal",
+    "name": "Marx &#8211; Loonarbeid &amp; kapitaal",
     "url": "https://derodelap.nl/product/karl-marx-loonarbeid-kapitaal/",
     "price": 10,
     "regularPrice": 10,
@@ -985,6 +986,22 @@
     ],
     "image": "data/images/1527.jpg",
     "thumb": "data/thumbs/1527.jpg",
+    "inStock": true
+  },
+  {
+    "id": 1525,
+    "name": "Jacobin magazine nr. 01 Zorgen",
+    "url": "https://derodelap.nl/product/jacobin-magazine-1-zorgen/",
+    "price": 12.5,
+    "regularPrice": 12.5,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "Jacobin Nr. 01 met als thema ‘Zorgen’.\nLet op: dit nummer is uitverkocht. Abonnees en digitaal abonnees kunnen dit en alle overige edities op jacobin.nl/magazines-digitaal downloaden.\nMet bijdragen van Seth Ackerman, Rosanne K., Helmer Stoel en Jouke Huijzer, Leigh Phillips, Arthur Eaton, Anis Germai, Lieks Hettinga, Tosca Peschier, Mats Haverkort, Anna-Verena Nosthoff met Felix Maschewski en Nick Couldry, Tina Hoenderdos, Jan-Willem Anker, Alex de Jong,  Bart van Holsteijn, Jan van Tienen, Lars Meijer, Esmée van den Wildenberg, Rodante van der Waal, Niloufar Nematollahi, Anne-lin Machielsen met Raki Ap en Julia Jouwe, Tyler Antonio Lynch. Interviews met Suzanne Roes en Jimmy Dijk.",
+    "categories": [
+      "Boeken en magazines"
+    ],
+    "image": "data/images/1525.jpg",
+    "thumb": "data/thumbs/1525.jpg",
     "inStock": true
   },
   {
@@ -1039,6 +1056,23 @@
     "inStock": true
   },
   {
+    "id": 1327,
+    "name": "Antimilitarisme poster (A3) “Met de WODG kijkt defensie altijd mee!” (gratis)",
+    "url": "https://derodelap.nl/product/antimilitarisme-poster-a3-een-wereld-zonder-oorlog/",
+    "price": 0.01,
+    "regularPrice": 0.01,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "Breek met het kapitalisme, kies voor een wereld zonder oorlog! Poster op A2 formaat. Onderdeel van de campagne van RSP (de Revolutionair Socialistische Partij) tegen militarisme. Kijk op https://rsp.nu/",
+    "categories": [
+      "korting en gratis producten",
+      "Posters"
+    ],
+    "image": "data/images/1327.jpg",
+    "thumb": "data/thumbs/1327.jpg",
+    "inStock": true
+  },
+  {
     "id": 1282,
     "name": "Antimilitarisme sticker “Met de wodg kijkt defensie altijd mee”",
     "url": "https://derodelap.nl/product/wodgsticker/",
@@ -1069,6 +1103,23 @@
     ],
     "image": "data/images/1186.jpg",
     "thumb": "data/thumbs/1186.jpg",
+    "inStock": true
+  },
+  {
+    "id": 1184,
+    "name": "Wat gebeurt er in Gaza – zine",
+    "url": "https://derodelap.nl/product/wat-gebeurt-er-in-gaza-zine/",
+    "price": 0.01,
+    "regularPrice": 0.01,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Boeken en magazines",
+      "korting en gratis producten"
+    ],
+    "image": "data/images/1184.jpg",
+    "thumb": "data/thumbs/1184.jpg",
     "inStock": true
   },
   {
@@ -1121,7 +1172,7 @@
   },
   {
     "id": 934,
-    "name": "Beginselen van het communisme",
+    "name": "Engels &#8211; Beginselen van het communisme",
     "url": "https://derodelap.nl/product/beginselen-van-het-communisme/",
     "price": 7.5,
     "regularPrice": 7.5,
@@ -1138,7 +1189,7 @@
   },
   {
     "id": 2056,
-    "name": "The Hundred Years War on Palestine &#8211; Rashid Khalidi",
+    "name": "Khalidi, Rashid &#8211; The Hundred Years War on Palestine",
     "url": "https://derodelap.nl/product/the-hundred-years-war-on-palestine-rashid-khalidi/",
     "price": 18.99,
     "regularPrice": 18.99,
@@ -1155,7 +1206,7 @@
   },
   {
     "id": 2055,
-    "name": "Pedagogy of the Oppressed &#8211; Paulo Freire",
+    "name": "Freire, Paulo &#8211; Pedagogy of the Oppressed",
     "url": "https://derodelap.nl/product/pedagogy-of-the-oppressed-paulo-freire/",
     "price": 17.99,
     "regularPrice": 17.99,
@@ -1172,7 +1223,7 @@
   },
   {
     "id": 2054,
-    "name": "The Black Jacobins: Toussaint L&#8217;Ouverture and the San Domingo Revolution &#8211; C.L.R. James",
+    "name": "James, C.L.R. &#8211; The Black Jacobins: Toussaint L&#8217;Ouverture and the San Domingo Revolution",
     "url": "https://derodelap.nl/product/the-black-jacobins-toussaint-louverture-and-the-san-domingo-revolution-c-l-r-james/",
     "price": 25,
     "regularPrice": 25,
@@ -1189,7 +1240,7 @@
   },
   {
     "id": 2053,
-    "name": "De hel op aarde &#8211; Chris Kaspar de Ploeg",
+    "name": "De Ploeg, Chris &#8211; De hel op aarde",
     "url": "https://derodelap.nl/product/de-hel-op-aarde-chris-kaspar-de-ploeg/",
     "price": 34.9,
     "regularPrice": 34.9,
@@ -1325,7 +1376,7 @@
   },
   {
     "id": 2006,
-    "name": "Militarism &amp; Anti-Militarism – Karl Liebknecht",
+    "name": "Liebknecht, Karl &#8211; Militarism &#38; Anti-Militarism",
     "url": "https://derodelap.nl/product/militarism-anti-militarism-karl-liebknecht/",
     "price": 12,
     "regularPrice": 12,
@@ -1342,7 +1393,7 @@
   },
   {
     "id": 2000,
-    "name": "The Proletarian Revolution and the Renegade Kautsky – V. I. Lenin",
+    "name": "Lenin &#8211; The Proletarian Revolution and the Renegade Kautsky",
     "url": "https://derodelap.nl/product/the-proletarian-revolution-and-the-renegade-kautsky-v-i-lenin/",
     "price": 12,
     "regularPrice": 12,
@@ -1428,7 +1479,7 @@
   },
   {
     "id": 1979,
-    "name": "Women, Race &amp; Class &#8211; Angela Y. Davis",
+    "name": "Davis, Angela Y. &#8211; Women, Race &#38; Clas",
     "url": "https://derodelap.nl/product/women-race-class-angela-y-davis/",
     "price": 15.99,
     "regularPrice": 15.99,
@@ -1441,11 +1492,11 @@
     ],
     "image": "data/images/1979.jpg",
     "thumb": "data/thumbs/1979.jpg",
-    "inStock": false
+    "inStock": true
   },
   {
     "id": 1978,
-    "name": "Het kapitaal &#8211; Karl Marx (boom editie)",
+    "name": "Marx &#8211; Het kapitaal  (boom editie)",
     "url": "https://derodelap.nl/product/het-kapitaal-karl-marx-boom-editie/",
     "price": 39.9,
     "regularPrice": 39.9,
@@ -1462,7 +1513,7 @@
   },
   {
     "id": 1966,
-    "name": "Black skin, white masks &#8211; Frantz Fanon",
+    "name": "Fanon, Frantz &#8211; Black skin, white masks",
     "url": "https://derodelap.nl/product/black-skin-white-masks-frantz-fanon/",
     "price": 17.99,
     "regularPrice": 17.99,
@@ -1699,7 +1750,7 @@
   },
   {
     "id": 1916,
-    "name": "Alexander Deprez &#8211; Prins Albert. Prelude van een communist",
+    "name": "Deprez. Alexander  &#8211; Prins Albert. Prelude van een communist",
     "url": "https://derodelap.nl/product/alexander-deprez-prins-albert-prelude-van-een-communist/",
     "price": 19.9,
     "regularPrice": 19.9,
@@ -1901,7 +1952,7 @@
   },
   {
     "id": 1857,
-    "name": "Hervorming of revolutie &#8211; Rosa Luxemburg",
+    "name": "Luxemburg, Rosa &#8211; Hervorming of revolutie",
     "url": "https://derodelap.nl/product/hervorming-of-revolutie-rosa-luxemburg/",
     "price": 15,
     "regularPrice": 15,
@@ -1966,7 +2017,7 @@
   },
   {
     "id": 1853,
-    "name": "De grote koloniale oorlog deel 2- Chris de Ploeg",
+    "name": "De Ploeg, Chris &#8211; De grote koloniale oorlog deel 2",
     "url": "https://derodelap.nl/product/de-grote-koloniale-oorlog-deel-2-chris-de-ploeg/",
     "price": 29.5,
     "regularPrice": 29.5,
@@ -2181,7 +2232,7 @@
   },
   {
     "id": 1801,
-    "name": "Michael Heinrich &#8211; Een inleiding in Het Kapitaal van Karl Marx",
+    "name": "Heinrich, Michael &#8211; Een inleiding in Het Kapitaal van Karl Marx",
     "url": "https://derodelap.nl/product/michael-heinrich-een-inleiding-in-het-kapitaal-van-karl-marx/",
     "price": 24.95,
     "regularPrice": 24.95,
@@ -2231,7 +2282,7 @@
   },
   {
     "id": 1769,
-    "name": "Kapitalisme, haar aard en vervanging – Graham Priest",
+    "name": "Priest, Graham &#8211; Kapitalisme, haar aard en vervanging",
     "url": "https://derodelap.nl/product/kapitalisme-haar-aard-en-vervanging-graham-priest/",
     "price": 19.95,
     "regularPrice": 19.95,
@@ -2654,7 +2705,7 @@
   },
   {
     "id": 1675,
-    "name": "Grundrisse &#8211; Marx",
+    "name": "Marx &#8211; Grundrisse",
     "url": "https://derodelap.nl/product/grundrisse-marx/",
     "price": 30,
     "regularPrice": 30,
@@ -2687,7 +2738,7 @@
   },
   {
     "id": 1658,
-    "name": "Hoe het Westen oorlog naar Oekraïne bracht &#8211; Benjamin Abelow",
+    "name": "Abelow &#8211; Hoe het Westen oorlog naar Oekraïne bracht",
     "url": "https://derodelap.nl/product/hoe-het-westen-oorlog-naar-oekraine-bracht-benjamin-abelow/",
     "price": 15,
     "regularPrice": 15,
@@ -2704,7 +2755,7 @@
   },
   {
     "id": 1657,
-    "name": "De grote koloniale oorlog deel 1- Chris de Ploeg",
+    "name": "De Ploeg, Chris &#8211; De grote koloniale oorlog deel 1",
     "url": "https://derodelap.nl/product/de-grote-koloniale-oorlog-deel-1-chris-de-ploeg/",
     "price": 27.5,
     "regularPrice": 27.5,
@@ -2904,7 +2955,7 @@
   },
   {
     "id": 1577,
-    "name": "Clara Zetkin &#8211; Tegen onderdrukking, oorlog en fascisme",
+    "name": "Zetkin, Clara  &#8211; Tegen onderdrukking, oorlog en fascisme",
     "url": "https://derodelap.nl/product/clara-zetkin-tegen-onderdrukking-oorlog-en-fascisme/",
     "price": 18,
     "regularPrice": 18,
@@ -2953,7 +3004,7 @@
   },
   {
     "id": 1573,
-    "name": "Klimaatcrisis kent geen grenzen – Vanessa Nakate",
+    "name": "Nakate, Vanessa &#8211; Klimaatcrisis kent geen grenzen",
     "url": "https://derodelap.nl/product/klimaatcrisis-kent-geen-grenzen-vanessa-nakate/",
     "price": 19.95,
     "regularPrice": 19.95,
@@ -2970,7 +3021,7 @@
   },
   {
     "id": 1546,
-    "name": "Ecologische Opstand – Camille Étienne",
+    "name": "Étienne, Camille &#8211; Ecologische Opstand",
     "url": "https://derodelap.nl/product/ecologische-opstand-camille-etienne/",
     "price": 19.95,
     "regularPrice": 19.95,
@@ -3021,7 +3072,7 @@
   },
   {
     "id": 1530,
-    "name": "Anja meulenbelt &#8211; Nooit meer is nu",
+    "name": "Meulenbelt, Anja &#8211; Nooit meer is nu",
     "url": "https://derodelap.nl/product/anja-meulenbelt-nooit-meer-is-nu/",
     "price": 20,
     "regularPrice": 20,
@@ -3267,7 +3318,7 @@
   },
   {
     "id": 1483,
-    "name": "Terry Eagleton – Waarom Marx gelijk heeft",
+    "name": "Eagleton, Terry  – Waarom Marx gelijk heeft",
     "url": "https://derodelap.nl/product/terry-eagleton-waarom-marx-gelijk-heeft/",
     "price": 24.95,
     "regularPrice": 24.95,
@@ -4735,7 +4786,7 @@
   },
   {
     "id": 1068,
-    "name": "Klassenstrijd in deze tijd (een pleidooi voor vernieuwing)",
+    "name": "Meulenbelt, Anja &#8211; Klassenstrijd in deze tijd (een pleidooi voor vernieuwing)",
     "url": "https://derodelap.nl/product/klassenstrijd-in-deze-tijd-een-pleidooi-voor-vernieuwing/",
     "price": 15,
     "regularPrice": 15,
@@ -5332,7 +5383,7 @@
   },
   {
     "id": 967,
-    "name": "Kapitalistisch realisme (is er geen alternatief?)",
+    "name": "Fisher, Mark &#8211; Kapitalistisch realisme (is er geen alternatief?)",
     "url": "https://derodelap.nl/product/kapitalistisch-realisme-is-er-geen-alternatief/",
     "price": 15,
     "regularPrice": 15,
@@ -5365,7 +5416,7 @@
   },
   {
     "id": 965,
-    "name": "Eco-sabotage (of hoe je een pijpleiding opblaast)",
+    "name": "Malm &#8211; Eco-sabotage (of hoe je een pijpleiding opblaast)",
     "url": "https://derodelap.nl/product/eco-sabotage-of-hoe-je-een-pijpleiding-opblaast/",
     "price": 20,
     "regularPrice": 20,
@@ -5446,7 +5497,7 @@
   },
   {
     "id": 960,
-    "name": "Het communistisch manifest",
+    "name": "Marx &#8211; Het communistisch manifest",
     "url": "https://derodelap.nl/product/het-communistisch-manifest/",
     "price": 10,
     "regularPrice": 10,
@@ -5632,7 +5683,7 @@
   },
   {
     "id": 940,
-    "name": "Fascisme, wat het is en hoe het te bestrijden",
+    "name": "Trotski &#8211; Fascisme, wat het is en hoe het te bestrijden",
     "url": "https://derodelap.nl/product/fascisme-wat-het-is-en-hoe-het-te-bestrijden/",
     "price": 8.5,
     "regularPrice": 8.5,
