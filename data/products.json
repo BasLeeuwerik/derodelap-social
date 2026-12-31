@@ -1,5 +1,22 @@
 [
   {
+    "id": 97002,
+    "name": "Dolle minazine #2",
+    "url": "https://derodelap.nl/product/dolle-minazine-2/",
+    "price": 8.5,
+    "regularPrice": 8.5,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Boeken en magazines",
+      "Nieuw in de winkel"
+    ],
+    "image": "data/images/97002.jpg",
+    "thumb": "data/thumbs/97002.jpg",
+    "inStock": true
+  },
+  {
     "id": 96771,
     "name": "Weber, Isabella &#8211; Anti-Fascistische Economie",
     "url": "https://derodelap.nl/product/weber-isabella-anti-fascistische-economie/",
@@ -888,6 +905,22 @@
     ],
     "image": "data/images/1962.jpeg",
     "thumb": "data/thumbs/1962.jpeg",
+    "inStock": true
+  },
+  {
+    "id": 1826,
+    "name": "Minafest &#8211; Dolle mina&#8217;s boek",
+    "url": "https://derodelap.nl/product/minafest-dolle-minas/",
+    "price": 17.5,
+    "regularPrice": 17.5,
+    "onSale": false,
+    "currency": "€",
+    "shortDescription": "",
+    "categories": [
+      "Boeken en magazines"
+    ],
+    "image": "data/images/1826.jpg",
+    "thumb": "data/thumbs/1826.jpg",
     "inStock": true
   },
   {
@@ -2110,22 +2143,6 @@
     ],
     "image": "data/images/1827.jpg",
     "thumb": "data/thumbs/1827.jpg",
-    "inStock": true
-  },
-  {
-    "id": 1826,
-    "name": "Minafest &#8211; Dolle mina&#8217;s",
-    "url": "https://derodelap.nl/product/minafest-dolle-minas/",
-    "price": 17.5,
-    "regularPrice": 17.5,
-    "onSale": false,
-    "currency": "€",
-    "shortDescription": "",
-    "categories": [
-      "Boeken en magazines"
-    ],
-    "image": "data/images/1826.jpg",
-    "thumb": "data/thumbs/1826.jpg",
     "inStock": true
   },
   {
